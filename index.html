@@ -272,7 +272,10 @@
   .evsel { display: flex; align-items: center; justify-content: space-between; gap: .5rem; width: 100%; min-height: 3rem; padding: 0 .9rem; border: 2px solid var(--accent); border-radius: .75rem; background: var(--surface); color: var(--accent-fg); font-size: var(--t); font-weight: 800; text-align: left; }
   .evsel span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .evsel i { font-style: normal; color: var(--text2); }
-  #vQ { width: 100%; min-width: 0; height: 2.75rem; padding: 0 .2rem; font-size: var(--t); font-weight: 700; text-align: center; border: 2px solid var(--border); border-radius: .75rem; background: var(--surface); }
+  .vq-row { display: flex; gap: .5rem; }
+  #vSort { flex: 0 0 auto; min-width: 5.2rem; height: 2.75rem; padding: 0 .6rem; border: 2px solid var(--accent); border-radius: .75rem; background: var(--surface); color: var(--accent-fg); font-size: var(--t); font-weight: 800; white-space: nowrap; }
+  #vSort[hidden] { display: none; }
+  #vQ { flex: 1; width: 100%; min-width: 0; height: 2.75rem; padding: 0 .2rem; font-size: var(--t); font-weight: 700; text-align: center; border: 2px solid var(--border); border-radius: .75rem; background: var(--surface); }
   #vQ[hidden] { display: none; }
   #vQ:focus { outline: none; border-color: var(--accent); }
   #vList { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: .35rem; }
@@ -440,7 +443,10 @@
 
 <main id="vView" hidden>
   <button id="vEvSel" type="button" class="evsel"><span id="vEvSelT">행사: 전체</span><i>▾</i></button>
-  <input id="vQ" type="search" placeholder="이름 검색 (초성 가능)" aria-label="이름 검색" autocomplete="off">
+  <div class="vq-row">
+    <input id="vQ" type="search" placeholder="이름 검색 (초성 가능)" aria-label="이름 검색" autocomplete="off">
+    <button id="vSort" type="button" hidden aria-label="정렬 방식 바꾸기"></button>
+  </div>
   <div id="vList"></div>
 </main>
 
@@ -623,6 +629,7 @@
       <summary>조회</summary>
       <div class="sec-body"><ul>
         <li><b>행사 선택</b> 칸을 누르면 현재 행사와 지난 행사 중에서 고를 수 있습니다. 고른 행사의 내역과 합계가 나옵니다.</li>
+        <li><b>정렬</b>: 행사 하나를 열면 검색창 옆에 번호순/이름순 버튼이 나옵니다. 누를 때마다 바뀌고, 이름이 없는 항목은 이름순에서 맨 아래입니다. 이름 검색 결과는 항상 가나다순입니다.</li>
         <li><b>이름 검색</b>: 행사를 '전체'로 두고 이름을 입력하면, 그 사람의 합계 아래에 행사별 날짜·행사 이름·금액이 바로 나열됩니다.</li>
         <li>이름이 같아도 <b>다른 사람</b>일 수 있으니 행사 이름과 날짜를 함께 확인하세요.</li>
         <li><b>항목을 누르면</b> 이름·금액·비고를 고치거나 삭제할 수 있습니다. 현재 행사와 지난 행사 모두 됩니다. (오른쪽의 ✎ 표시)</li>
@@ -748,7 +755,7 @@
 <script src="./xlsx.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'v127'; // sw.js의 CACHE_NAME(gift-vN)과 반드시 같은 값으로 올린다.
+const APP_VERSION = 'v128'; // sw.js의 CACHE_NAME(gift-vN)과 반드시 같은 값으로 올린다.
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('ko-KR');
 // '…니다.' 뒤에서 줄을 바꾼다(화면에는 white-space: pre-line으로 표시).
@@ -1816,11 +1823,14 @@ function editRec(ev, no, idx) {
   if (ev.cur) { openEdit(no); autoArmed = false; return; } // 조회에서는 다음 빈 항목으로 넘어가지 않는다
   openPastEdit(ev.id, idx);
 }
+let vSortMode = (() => { try { return localStorage.getItem('vSort') === 'name' ? 'name' : 'no'; } catch { return 'no'; } })();
 function renderView() {
   const evs = viewEvents(), q = $('vQ').value.trim().toLowerCase(), box = $('vList');
   const sel = vSel === 'all' ? null : evs.find(e => String(e.id) === String(vSel));
   if (vSel !== 'all' && !sel) vSel = 'all';
   box.textContent = '';
+  $('vSort').hidden = !sel;
+  $('vSort').textContent = vSortMode === 'name' ? '이름순' : '번호순';
   $('vEvSelT').textContent = '행사: ' + (sel ? vTitle(sel) : `전체 (${evs.length}개)`);
   const empty = t => { const e = document.createElement('div'); e.className = 'empty-msg'; e.textContent = t; box.append(e); };
   const people = viewPeople(sel ? [sel] : evs);
@@ -1836,7 +1846,9 @@ function renderView() {
     if (list.length) { const n = document.createElement('div'); n.className = 'upd-msg'; n.textContent = '이름이 같은 다른 사람일 수 있습니다.'; box.append(n); }
     if (!list.length) empty('검색 결과가 없습니다');
   } else {
-    const rows = sel.entries.filter(e => !q || nameMatch(e.name || '', q) || (e.memo || '').toLowerCase().includes(q) || String(e.no) === q).sort((a, b) => a.no - b.no);
+    const rows = sel.entries.filter(e => !q || nameMatch(e.name || '', q) || (e.memo || '').toLowerCase().includes(q) || String(e.no) === q).sort(vSortMode === 'name'
+      ? (a, b) => (!a.name !== !b.name ? (a.name ? -1 : 1) : (a.name || '').localeCompare(b.name || '', 'ko') || a.no - b.no)
+      : (a, b) => a.no - b.no);
     vCard(box, `${sel.count}건`, q ? `검색 ${rows.length}건 · 합계 ${fmtMan(rows.reduce((s, e) => s + e.amount, 0))}만원` : '합계', fmtMan(sel.total) + '만원');
     rows.forEach(e => vCard(box, `${e.chk ? '✓ ' : ''}${e.no}번 ${e.name || '(이름 없음)'}`, e.memo || '', fmtMan(e.amount) + '만원', () => editRec(sel, e.no, sel.entries.indexOf(e)), true));
     if (!rows.length) empty('검색 결과가 없습니다');
@@ -1853,6 +1865,11 @@ function renderView() {
   box.scrollTop = 0;
 }
 $('vQ').addEventListener('input', renderView);
+$('vSort').addEventListener('click', () => {
+  vSortMode = vSortMode === 'name' ? 'no' : 'name';
+  try { localStorage.setItem('vSort', vSortMode); } catch {}
+  renderView();
+});
 // 행사 선택 창
 $('vEvSel').addEventListener('click', () => {
   const box = $('sList'); box.textContent = '';
