@@ -276,9 +276,10 @@
   #vList > * { flex-shrink: 0; }
   #vList .bd-item { min-height: 3.25rem; }
   #vList .bd-main b { font-size: var(--t); }
-  .v-phead { display: flex; align-items: center; gap: .5rem; }
-  .v-phead b { flex: 1; min-width: 0; font-size: var(--t); font-weight: 900; overflow-wrap: anywhere; }
-  .v-back { flex: 0 0 auto; min-height: 2.75rem; padding: 0 .75rem; border: 2px solid var(--border); border-radius: .625rem; background: var(--surface); color: var(--text); font-size: var(--s); font-weight: 800; }
+  #vList .v-ph { background: var(--accent-bg); border-color: var(--accent); margin-top: .25rem; }
+  #vList .v-sub { margin-left: .9rem; min-height: 2.75rem; }
+  #vList .v-sub .bd-main b { font-size: calc(var(--t) * .9); }
+  .pe-err { min-height: 1.2rem; margin-top: .4rem; color: var(--danger); font-size: var(--s); }
   /* 날짜 선택 창 */
   #ddlg { width: min(98vw, 460px) !important; max-height: 96dvh !important; padding: 10px !important; flex-direction: column; }
   #ddlg[open] { display: flex; }
@@ -441,13 +442,6 @@
 </main>
 
 <main id="vSet" hidden>
-  <details class="sec" data-k="event">
-    <summary>행사 정보</summary>
-    <div class="sec-body">
-      <label class="fld">행사 이름<input id="evName" type="text" maxlength="30" autocomplete="off" placeholder="예: 철수영희"></label>
-      <label class="fld">행사 날짜<input id="evDate" type="text" readonly inputmode="none" placeholder="눌러서 날짜 선택"></label>
-    </div>
-  </details>
   <details class="sec" data-k="size">
     <summary>글자 크기</summary>
     <div class="sec-body">
@@ -607,15 +601,16 @@
       <summary>조회</summary>
       <div class="sec-body"><ul>
         <li><b>행사 선택</b> 칸을 누르면 현재 행사와 지난 행사 중에서 고를 수 있습니다. 고른 행사의 내역과 합계가 나옵니다.</li>
-        <li><b>이름 검색</b>: 행사를 '전체'로 두고 이름을 입력하면, 그 사람이 여러 행사에서 낸 금액이 합계와 함께 나옵니다. 이름을 누르면 행사별 금액이 보입니다.</li>
+        <li><b>이름 검색</b>: 행사를 '전체'로 두고 이름을 입력하면, 그 사람의 합계 아래에 행사별 날짜·행사 이름·금액이 바로 나열됩니다.</li>
         <li>이름이 같아도 <b>다른 사람</b>일 수 있으니 행사 이름과 날짜를 함께 확인하세요.</li>
-        <li><b>이 행사 삭제</b>는 지난 행사를 보고 있을 때 맨 아래에 있습니다. 수정은 정산 탭에서 합니다.</li>
+        <li><b>항목을 누르면</b> 이름·금액·비고를 고치거나 삭제할 수 있습니다. 현재 행사와 지난 행사 모두 됩니다. (오른쪽의 ✎ 표시)</li>
+        <li><b>이 행사 삭제</b>는 지난 행사를 보고 있을 때 맨 아래에 있습니다. 지난 행사를 고치면 되돌릴 수 없으니 필요하면 먼저 백업 파일을 내보내세요.</li>
       </ul></div>
     </details>
     <details class="sec" data-h="set">
       <summary>설정</summary>
       <div class="sec-body"><ul>
-        <li><b>행사 정보</b>에 이름과 날짜를 적어 두세요. 파일 이름에 들어갑니다.</li>
+        <li><b>행사 정보</b>(이름·날짜)는 입력 탭 맨 위의 행사 표시를 눌러 입력하세요. 파일 이름에 들어갑니다.</li>
         <li><b>백업 저장</b>: 이 폰의 이 앱 안에 사본을 저장합니다. (최근 10개)</li>
         <li><b>복원</b>: 앱 안의 사본으로 되돌립니다.</li>
         <li><b>백업 파일 내보내기</b>: 폰의 다운로드 폴더에 백업 파일로 저장합니다. 앱을 지워도 남습니다.</li>
@@ -643,6 +638,22 @@
   <div class="btns">
     <button type="button" id="ebCancel">취소</button>
     <button type="button" class="ok" id="ebOk">저장</button>
+  </div>
+</dialog>
+
+<dialog id="pedlg">
+  <p class="rd-title">지난 행사 기록 수정</p>
+  <div class="erow">
+    <label>번호<input id="peNo" type="text" readonly tabindex="-1" aria-label="번호(변경 불가)"></label>
+    <label>이름<input id="peName" type="text" maxlength="40" lang="ko" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label>금액(만)<input id="peAmt" type="text" inputmode="decimal" autocomplete="off"></label>
+    <label>비고<input id="peMemo" type="text" maxlength="100" autocomplete="off"></label>
+  </div>
+  <div id="peErr" class="pe-err" role="alert"></div>
+  <div class="btns">
+    <button type="button" class="del" id="peDel">삭제</button>
+    <button type="button" id="peCancel">취소</button>
+    <button type="button" class="ok" id="peOk">저장</button>
   </div>
 </dialog>
 
@@ -708,7 +719,7 @@
 <script src="./xlsx.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'v121'; // sw.js의 CACHE_NAME(gift-vN)과 반드시 같은 값으로 올린다.
+const APP_VERSION = 'v124'; // sw.js의 CACHE_NAME(gift-vN)과 반드시 같은 값으로 올린다.
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('ko-KR');
 // '…니다.' 뒤에서 줄을 바꾼다(화면에는 white-space: pre-line으로 표시).
@@ -1311,6 +1322,7 @@ $('dlgForm').addEventListener('submit', e => { e.preventDefault(); saveAndNext()
 
 function afterChange() {
   renderSum();
+  if (typeof curTab !== 'undefined' && curTab === 'view') renderView();
   $('no').value = nextFree(parseInt($('no').value, 10) || 1);
   checkDup();
 }
@@ -1514,8 +1526,6 @@ function setEvent(ev) {
 }
 function renderEvent() {
   const ev = getEvent();
-  if (document.activeElement !== $('evName')) $('evName').value = ev.name;
-  $('evDate').value = ev.date;
   const line = $('evLine');
   line.hidden = !(ev.name || ev.date);
   line.textContent = [ev.name, ev.date].filter(Boolean).join(' · ');
@@ -1533,7 +1543,6 @@ $('evBanner').addEventListener('click', () => {
 });
 $('ebCancel').addEventListener('click', () => $('edlg').close());
 $('ebOk').addEventListener('click', () => { setEvent({ name: $('ebName').value, date: $('ebDate').value }); $('edlg').close(); });
-$('evName').addEventListener('input', () => setEvent({ name: $('evName').value, date: getEvent().date }));
 /* ---------- 날짜 선택 창: 년·월·일을 눌러서 바로 고른다 ---------- */
 const dp = { y: 0, m: 0, d: 0, start: 0, done: null };
 const daysIn = (y, m) => new Date(y, m, 0).getDate();
@@ -1570,10 +1579,6 @@ $('dpOk').addEventListener('click', () => dp.done(`${dp.y}-${pad2(dp.m)}-${pad2(
 $('dpClear').addEventListener('click', () => dp.done(''));
 $('dpCancel').addEventListener('click', () => dp.done(undefined));
 $('ddlg').addEventListener('cancel', e => { e.preventDefault(); dp.done(undefined); }); // 뒤로 가기·Esc는 취소
-$('evDate').addEventListener('click', async () => {
-  const v = await pickDate(getEvent().date);
-  if (v !== undefined) setEvent({ name: getEvent().name, date: v });
-});
 $('ebDate').addEventListener('click', async () => {
   const v = await pickDate($('ebDate').value);
   if (v !== undefined) $('ebDate').value = v;
@@ -1743,7 +1748,6 @@ function renderPastBox() {
 function ppMsg(t, cls) { const m = $('ppMsg'); m.textContent = brk(t); m.className = 'upd-msg' + (cls ? ' ' + cls : ''); }
 /* ---------- 조회 탭: 행사별·이름별 조회(진행 중인 현재 행사 + 지난 행사) ---------- */
 let vSel = 'all';     // 'all' | 'cur' | 지난 행사 id
-let vPerson = null;   // 이름별 상세(이름 키)
 function viewEvents() {
   const list = [], live = sorted().filter(e => !e.void && e.amount > 0), ev = getEvent();
   if (live.length || ev.name || ev.date) {
@@ -1756,57 +1760,55 @@ function viewEvents() {
 const vTitle = ev => (ev.cur ? '[현재] ' : '') + evTitle(ev);
 function viewPeople(evs) {
   const m = new Map();
-  evs.forEach(ev => ev.entries.forEach(e => {
+  evs.forEach(ev => ev.entries.forEach((e, idx) => {
     const k = nameKey(e.name);
     if (!k) return;
     if (!m.has(k)) m.set(k, { key: k, name: e.name, recs: [] });
-    m.get(k).recs.push({ ev, no: e.no, amount: e.amount, memo: e.memo || '' });
+    m.get(k).recs.push({ ev, idx, no: e.no, amount: e.amount, memo: e.memo || '' });
   }));
   m.forEach(p => { p.total = p.recs.reduce((s, r) => s + r.amount, 0); });
   return m;
 }
-function vCard(box, title, meta, right, onclick) {
+function vCard(box, title, meta, right, onclick, pen) {
   const c = document.createElement('div'); c.className = 'bd-item';
   const m = document.createElement('div'); m.className = 'bd-main';
   const b = document.createElement('b'); b.textContent = title; b.style.whiteSpace = 'normal'; b.style.wordBreak = 'keep-all';
   const t = document.createElement('div'); t.className = 'meta'; t.textContent = meta;
   m.append(b, t); c.append(m);
+  if (pen) { const pn = document.createElement('span'); pn.textContent = '✎'; pn.style.cssText = 'flex:0 0 auto;color:var(--text2);font-size:var(--t)'; c.append(pn); }
   if (right) { const r = document.createElement('b'); r.textContent = right; r.style.flex = '0 0 auto'; c.append(r); }
   if (onclick) { c.style.cursor = 'pointer'; c.onclick = onclick; }
   box.append(c);
   return c;
 }
+// 조회 탭에서 항목을 누르면 수정·삭제한다. 현재 행사는 정산 탭과 같은 수정창, 지난 행사는 간단한 수정창을 쓴다.
+function editRec(ev, no, idx) {
+  if (ev.cur) { openEdit(no); autoArmed = false; return; } // 조회에서는 다음 빈 항목으로 넘어가지 않는다
+  openPastEdit(ev.id, idx);
+}
 function renderView() {
   const evs = viewEvents(), q = $('vQ').value.trim().toLowerCase(), box = $('vList');
   const sel = vSel === 'all' ? null : evs.find(e => String(e.id) === String(vSel));
   if (vSel !== 'all' && !sel) vSel = 'all';
-  if (sel) vPerson = null;
   box.textContent = '';
   $('vEvSelT').textContent = '행사: ' + (sel ? vTitle(sel) : `전체 (${evs.length}개)`);
   const empty = t => { const e = document.createElement('div'); e.className = 'empty-msg'; e.textContent = t; box.append(e); };
   const people = viewPeople(sel ? [sel] : evs);
-  $('vQ').placeholder = vPerson ? '' : '이름 검색 (초성 가능)';
-  $('vQ').hidden = !!vPerson;
-  if (vPerson) {
-    const p = viewPeople(evs).get(vPerson);
-    if (!p) { vPerson = null; return renderView(); }
-    const back = document.createElement('button'); back.type = 'button'; back.className = 'v-back'; back.textContent = '◀ 뒤로';
-    back.onclick = () => { vPerson = null; renderView(); };
-    const h = document.createElement('div'); h.className = 'v-phead'; const hn = document.createElement('b'); hn.textContent = p.name; h.append(back, hn); box.append(h);
-    vCard(box, `${p.recs.length}회`, '합계', fmtMan(p.total) + '만원');
-    p.recs.forEach(r => vCard(box, vTitle(r.ev), [r.no ? `${r.no}번` : '', r.memo].filter(Boolean).join(' · '), fmtMan(r.amount) + '만원'));
-    const n = document.createElement('div'); n.className = 'upd-msg'; n.textContent = '이름이 같은 다른 사람일 수 있습니다.'; box.append(n);
-  } else if (!sel && !q) {
+  if (!sel && !q) {
     evs.forEach(ev => vCard(box, vTitle(ev), `${ev.count}건`, fmtMan(ev.total) + '만원', () => { vSel = String(ev.id); renderView(); }));
     if (!evs.length) empty('보관된 행사가 없습니다. 신규입력을 하면 이전 행사가 자동으로 보관됩니다.');
   } else if (!sel) {
     const list = [...people.values()].filter(p => nameMatch(p.name, q)).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-    list.forEach(p => vCard(box, p.name, `${p.recs.length}회`, fmtMan(p.total) + '만원', () => { vPerson = p.key; renderView(); }));
+    list.forEach(p => {
+      vCard(box, p.name, `${p.recs.length}회 · 합계`, fmtMan(p.total) + '만원').classList.add('v-ph');
+      p.recs.forEach(r => vCard(box, vTitle(r.ev), [r.no ? `${r.no}번` : '', r.memo].filter(Boolean).join(' · '), fmtMan(r.amount) + '만원', () => editRec(r.ev, r.no, r.idx), true).classList.add('v-sub'));
+    });
+    if (list.length) { const n = document.createElement('div'); n.className = 'upd-msg'; n.textContent = '이름이 같은 다른 사람일 수 있습니다.'; box.append(n); }
     if (!list.length) empty('검색 결과가 없습니다');
   } else {
     const rows = sel.entries.filter(e => !q || nameMatch(e.name || '', q) || (e.memo || '').toLowerCase().includes(q) || String(e.no) === q).sort((a, b) => a.no - b.no);
     vCard(box, `${sel.count}건`, q ? `검색 ${rows.length}건 · 합계 ${fmtMan(rows.reduce((s, e) => s + e.amount, 0))}만원` : '합계', fmtMan(sel.total) + '만원');
-    rows.forEach(e => vCard(box, `${e.chk ? '✓ ' : ''}${e.no}번 ${e.name || '(이름 없음)'}`, e.memo || '', fmtMan(e.amount) + '만원'));
+    rows.forEach(e => vCard(box, `${e.chk ? '✓ ' : ''}${e.no}번 ${e.name || '(이름 없음)'}`, e.memo || '', fmtMan(e.amount) + '만원', () => editRec(sel, e.no, sel.entries.indexOf(e)), true));
     if (!rows.length) empty('검색 결과가 없습니다');
     if (!sel.cur) {
       const del = document.createElement('button'); del.type = 'button'; del.className = 'danger-btn'; del.textContent = '이 행사 삭제';
@@ -1825,11 +1827,44 @@ $('vQ').addEventListener('input', renderView);
 $('vEvSel').addEventListener('click', () => {
   const box = $('sList'); box.textContent = '';
   const evs = viewEvents();
-  vCard(box, '전체 행사', `${evs.length}개`, '', () => { vSel = 'all'; vPerson = null; $('sdlg').close(); renderView(); });
-  evs.forEach(ev => vCard(box, vTitle(ev), `${ev.count}건`, fmtMan(ev.total) + '만원', () => { vSel = String(ev.id); vPerson = null; $('sdlg').close(); renderView(); }));
+  vCard(box, '전체 행사', `${evs.length}개`, '', () => { vSel = 'all'; $('vQ').value = ''; $('sdlg').close(); renderView(); });
+  evs.forEach(ev => vCard(box, vTitle(ev), `${ev.count}건`, fmtMan(ev.total) + '만원', () => { vSel = String(ev.id); $('vQ').value = ''; $('sdlg').close(); renderView(); }));
   $('sdlg').showModal();
 });
 $('sClose').addEventListener('click', () => $('sdlg').close());
+/* ---------- 지난 행사 항목 수정·삭제 ---------- */
+let pe = { id: null, idx: -1 };
+function openPastEdit(evId, idx) {
+  const ev = pastEvents.find(x => x.id === evId), e = ev && ev.entries[idx];
+  if (!e) return;
+  pe = { id: evId, idx };
+  $('peNo').value = e.no || ''; $('peName').value = e.name || ''; $('peAmt').value = toMan(e.amount); $('peMemo').value = e.memo || '';
+  $('peErr').textContent = '';
+  $('pedlg').showModal();
+}
+async function savePastEntries(ev) { // 건수·합계를 다시 계산해 저장한다(항목이 모두 없어지면 행사도 지운다)
+  if (!ev.entries.length) { await evDel(ev.id); return; }
+  ev.count = ev.entries.length; ev.total = ev.entries.reduce((s, e) => s + e.amount, 0);
+  await evPut(ev);
+}
+$('peCancel').addEventListener('click', () => $('pedlg').close());
+$('peOk').addEventListener('click', async () => {
+  const ev = pastEvents.find(x => x.id === pe.id), e = ev && ev.entries[pe.idx];
+  if (!e) return $('pedlg').close();
+  const amt = fromMan($('peAmt').value.replace(/[^0-9.]/g, ''));
+  if (!(amt > 0) || amt > MAX_AMOUNT) return ($('peErr').textContent = '금액을 확인하세요 (만원 단위, 예: 5)');
+  e.name = $('peName').value.trim(); e.amount = amt; e.memo = $('peMemo').value.trim();
+  try { await savePastEntries(ev); } catch { return ($('peErr').textContent = '저장 실패'); }
+  await loadPast(); $('pedlg').close(); renderView(); toast('수정했습니다');
+});
+$('peDel').addEventListener('click', async () => {
+  const ev = pastEvents.find(x => x.id === pe.id), e = ev && ev.entries[pe.idx];
+  if (!e) return $('pedlg').close();
+  if (!(await askConfirm(`${e.no ? e.no + '번 ' : ''}${e.name || '(이름 없음)'} ${fmtMan(e.amount)}만원 기록을 삭제할까요?`, '삭제', true))) return;
+  ev.entries.splice(pe.idx, 1);
+  try { await savePastEntries(ev); } catch { return ($('peErr').textContent = '삭제 실패'); }
+  await loadPast(); $('pedlg').close(); renderView(); toast('삭제했습니다');
+});
 $('pOpen').addEventListener('click', () => show('view'));
 $('pArchive').addEventListener('click', async () => {
   if (!entries.size || !summarize(sorted()).count) return ppMsg('보관할 내역이 없습니다', 'err');
