@@ -1,7 +1,7 @@
 {
-  "name": "축의금 장부",
-  "short_name": "축의금",
-  "description": "예식 당일 축의금 초간편 오프라인 장부",
+  "name": "경조사 장부",
+  "short_name": "경조사",
+  "description": "결혼·장례 등 경조사 금액 초간편 오프라인 장부",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

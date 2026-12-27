@@ -7,7 +7,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png?v=6">
 <link rel="apple-touch-icon" href="./icon-192.png?v=6">
-<title>축의금 장부</title>
+<title>경조사 장부</title>
 <style>
   :root {
     --t: 1.25rem;   /* 모든 주요 글자 크기(설정의 미리보기와 같음) */
@@ -513,7 +513,7 @@
         <div><b>지금 장부 보관</b> 지금 행사를 지우지 않고 지난 행사로 보관</div>
         <div><b>백업 파일 가져오기</b> 예전 백업 파일을 지난 행사로 추가</div>
       </div>
-      <div id="ppMsg" class="upd-msg" role="status">지난 행사 기록에는 하객 이름·금액이 들어 있습니다. 백업파일저장(폰)·백업저장(구글드라이브)에도 함께 저장됩니다.</div>
+      <div id="ppMsg" class="upd-msg" role="status">지난 행사 기록에는 참석자 이름·금액이 들어 있습니다. 백업파일저장(폰)·백업저장(구글드라이브)에도 함께 저장됩니다.</div>
     </div>
   </details>
   <details class="sec" data-k="backup">
@@ -534,7 +534,7 @@
         <div><b>백업저장(구글드라이브)</b> 본인 구글 드라이브에 저장 (계정은 아래 구글 드라이브 항목에서 선택)</div>
         <div><b>신규입력</b> 새 행사를 시작합니다. 현재 내용은 지난 행사(조회 탭)에 보관되고 보관함에도 백업됩니다.</div>
       </div>
-      <div id="bMsg" class="upd-msg" role="status">내보낸 파일에는 하객 이름·금액이 들어 있습니다. 보관에 주의하세요.</div>
+      <div id="bMsg" class="upd-msg" role="status">내보낸 파일에는 참석자 이름·금액이 들어 있습니다. 보관에 주의하세요.</div>
     </div>
   </details>
   <details class="sec" data-k="gdrive">
@@ -548,7 +548,7 @@
       <button id="gdLoad" type="button" class="copy-btn">드라이브에서 불러오기</button>
       <div class="legend">
         <div><b>계정 선택</b> 백업을 저장할 본인의 구글 계정을 고릅니다.</div>
-        <div><b>저장 위치</b> 내 드라이브의 '축의금 장부 백업' 폴더입니다. 이 앱이 만든 파일만 접근합니다.</div>
+        <div><b>저장 위치</b> 내 드라이브의 '경조사 장부 백업' 폴더입니다. 이 앱이 만든 파일만 접근합니다.</div>
         <div><b>불러오기</b> 드라이브에 저장한 백업 파일을 골라 복원합니다.</div>
       </div>
       <div id="gdMsg" class="upd-msg" role="status"></div>
@@ -583,7 +583,7 @@
       <label>비고<input id="eMemo" type="text" maxlength="100" autocomplete="off" enterkeyhint="done"></label>
     </div>
     <div id="pastBox" class="pastbox" hidden></div>
-    <label class="chkrow"><input id="eChk" type="checkbox"><span>체킹 완료 (봉투 확인함)</span></label>
+    <label class="chkrow"><input id="eChk" type="checkbox"><span>체킹 완료 (봉투·금액 확인함)</span></label>
     <button type="button" class="mic" id="eMic">🎤 눌러서 이름 말하기 (자동 저장)</button>
     <div id="dlgErr" role="alert"></div>
     <div class="btns">
@@ -619,7 +619,7 @@
         <li><b>동명이인</b> 버튼을 누르면 동명이인만 모아 표시하고, 이름 옆에 '동명'이 붙습니다.</li>
         <li><b>엑셀 저장</b>: 번호·이름·금액·비고를 표로 저장합니다. 정리하거나 보낼 때 쓰세요. 앱으로 다시 불러올 수는 없습니다.</li>
         <li><b>백업저장(폰db)</b>: 지금 장부를 앱 안에 사본으로 저장합니다. 잘못 고치거나 지웠을 때 복원에 씁니다.</li>
-        <li><b>체킹 완료</b>: 봉투와 금액을 대조했으면 항목을 눌러 '체킹 완료'를 켜고 저장하세요. 목록에 ✓가 붙습니다.</li>
+        <li><b>체킹 완료</b>: 봉투(축의·부의)와 금액을 대조했으면 항목을 눌러 '체킹 완료'를 켜고 저장하세요. 목록에 ✓가 붙습니다.</li>
         <li><b>체킹완료 버튼</b>은 누를 때마다 완료만 → 체킹 안 된 것만 → 전체로 바뀝니다.</li>
         <li><b>지난 N회</b>는 지난 행사에도 같은 이름이 있다는 표시입니다. 항목을 열면 그때 낸 금액이 보입니다.</li>
         <li><b>삭제</b>해도 번호는 남습니다. 금액을 다시 입력하면 되살아납니다.</li>
@@ -663,7 +663,7 @@
 
 <dialog id="edlg">
   <p class="rd-title">행사 정보</p>
-  <label class="fld">행사 이름<input id="ebName" type="text" maxlength="30" autocomplete="off" placeholder="예: 철수영희"></label>
+  <label class="fld">행사 이름<input id="ebName" type="text" maxlength="30" autocomplete="off" placeholder="예: 철수 결혼식, 김OO 부친상"></label>
   <label class="fld">행사 날짜<input id="ebDate" type="text" readonly inputmode="none" placeholder="눌러서 날짜 선택"></label>
   <div class="btns">
     <button type="button" id="ebCancel">취소</button>
@@ -755,7 +755,7 @@
 <script src="./xlsx.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'v128'; // sw.js의 CACHE_NAME(gift-vN)과 반드시 같은 값으로 올린다.
+const APP_VERSION = 'v129'; // sw.js의 CACHE_NAME(gift-vN)과 반드시 같은 값으로 올린다.
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('ko-KR');
 // '…니다.' 뒤에서 줄을 바꾼다(화면에는 white-space: pre-line으로 표시).
@@ -1639,7 +1639,7 @@ function dateForName() {
   const sm = summarize(sorted());
   return ymd(sm.first ? new Date(sm.first) : new Date()).replace(/-/g, '');
 }
-const filePrefix = () => safeName(getEvent().name) || '축의금';
+const filePrefix = () => safeName(getEvent().name) || '경조사';
 
 const BACKUP_FORMAT = 1, MAX_BACKUP_BYTES = 5 * 1024 * 1024;
 const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; };
@@ -1680,7 +1680,7 @@ async function exportBackupFile() {
       let ok = false;
       try { ok = navigator.canShare({ files: [f] }); } catch {}
       if (!ok) continue;
-      try { await navigator.share({ files: [f], title: '축의금 장부 백업' }); return 'shared'; }
+      try { await navigator.share({ files: [f], title: '경조사 장부 백업' }); return 'shared'; }
       catch (e) { if (e && e.name === 'AbortError') return 'cancel'; break; }
     }
   }
@@ -2109,11 +2109,11 @@ async function resetAll(say) {
 $('bReset').addEventListener('click', () => resetAll(bMsg));
 $('resetInput').addEventListener('click', () => resetAll((t, c) => toast(c === 'ok' ? (/지난 행사/.test(t) ? '새 행사를 시작합니다. 이전 행사는 지난 행사에 보관되었습니다' : '새 행사를 시작합니다. 이전 내용은 보관함에 백업되었습니다') : t.split('.')[0], c === 'err', 3500)));
 
-/* ---------- 구글 드라이브 백업: 본인 계정을 고르면 백업 파일을 '축의금 장부 백업' 폴더에 올린다 ---------- */
+/* ---------- 구글 드라이브 백업: 본인 계정을 고르면 백업 파일을 '경조사 장부 백업' 폴더에 올린다 ---------- */
 // 구글 클라우드 콘솔에서 만든 웹 클라이언트 ID를 넣으면 연결이 켜진다(공개되어도 되는 값이다. 비밀번호·클라이언트 보안 비밀은 넣지 않는다).
 const GOOGLE_CLIENT_ID = '';
 const GD_SCOPE = 'https://www.googleapis.com/auth/drive.file openid email';
-const GD_FOLDER = '축의금 장부 백업';
+const GD_FOLDER = '경조사 장부 백업';
 let gdToken = null, gdExp = 0, gdBusy = false;
 const gdEmail = () => { try { return localStorage.getItem('gdEmail') || ''; } catch { return ''; } };
 const gdSet = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
