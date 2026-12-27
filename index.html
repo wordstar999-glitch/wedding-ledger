@@ -149,7 +149,7 @@
     font-size: var(--t); font-weight: 800;
   }
   #save:active { filter: brightness(.9); }
-  /* 초기화는 되돌릴 수 없는 작업이라 저장 버튼과 확실히 구분되게 작고 테두리만 있는 빨간 버튼으로 둔다. */
+  /* 신규입력은 현재 장부를 비우는 작업이라 저장 버튼과 확실히 구분되게 테두리만 있는 빨간 버튼으로 둔다. */
   #resetInput { flex: 1.3 1 0; min-height: 3.5rem; padding: 0 .75rem; border: 2px solid var(--danger); border-radius: 1rem; background: var(--surface); color: var(--danger); font-size: calc(var(--t) * .85); font-weight: 800; }
   #resetInput:active { background: var(--danger); color: #fff; }
 
@@ -409,7 +409,7 @@
       <span>만원</span>
     </div>
     <button id="save" type="button">저장 및 다음</button>
-    <button id="resetInput" type="button">초기화 (현재 내용 모두 삭제)</button>
+    <button id="resetInput" type="button">신규입력 (새 행사 시작)</button>
   </div>
 </main>
 
@@ -506,7 +506,7 @@
       </div>
       <input id="pFile" type="file" accept=".json,application/json" hidden>
       <div class="legend">
-        <div><b>자동 보관</b> 새로 시작하면 이전 행사가 이 폰의 앱 안에 지난 행사로 보관됩니다.</div>
+        <div><b>자동 보관</b> 신규입력을 하면 이전 행사가 이 폰의 앱 안에 지난 행사로 보관됩니다.</div>
         <div><b>지금 장부 보관</b> 지금 행사를 지우지 않고 지난 행사로 보관</div>
         <div><b>백업 파일 가져오기</b> 예전 백업 파일을 지난 행사로 추가</div>
       </div>
@@ -522,12 +522,12 @@
       </div>
       <button id="bExport" type="button" class="copy-btn">백업 파일 내보내기</button>
       <input id="bFile" type="file" accept=".json,application/json" hidden>
-      <button id="bReset" type="button" class="danger-btn">새로 시작 (현재 내용 모두 삭제)</button>
+      <button id="bReset" type="button" class="danger-btn">신규입력 (새 행사 시작)</button>
       <div class="legend">
         <div><b>백업 저장</b> 이 폰의 이 앱 안에 백업 사본 저장 (최근 10개)</div>
         <div><b>복원</b> 앱 안의 백업 사본으로 되돌리기</div>
         <div><b>백업 파일 내보내기</b> 폰의 다운로드 폴더에 백업 파일로 저장 (앱을 지워도 남음)</div>
-        <div><b>새로 시작</b> 앱 안의 내용 삭제 전에 자동 백업</div>
+        <div><b>신규입력</b> 새 행사를 시작합니다. 현재 내용은 지난 행사(조회 탭)에 보관되고 보관함에도 백업됩니다.</div>
       </div>
       <div id="bMsg" class="upd-msg" role="status">내보낸 파일에는 하객 이름·금액이 들어 있습니다. 보관에 주의하세요.</div>
     </div>
@@ -619,7 +619,7 @@
         <li><b>백업 저장</b>: 이 폰의 이 앱 안에 사본을 저장합니다. (최근 10개)</li>
         <li><b>복원</b>: 앱 안의 사본으로 되돌립니다.</li>
         <li><b>백업 파일 내보내기</b>: 폰의 다운로드 폴더에 백업 파일로 저장합니다. 앱을 지워도 남습니다.</li>
-        <li><b>지난 행사</b>: 새로 시작하면 이전 행사가 자동으로 보관됩니다. 조회 탭에서 행사별·이름별로 볼 수 있습니다.</li>
+        <li><b>지난 행사</b>: 신규입력을 하면 이전 행사가 자동으로 보관됩니다. 조회 탭에서 행사별·이름별로 볼 수 있습니다.</li>
         <li><b>행사 중간</b>엔 백업 저장, <b>끝나면</b> 백업 파일 내보내기를 꼭 하세요.</li>
       </ul></div>
     </details>
@@ -708,7 +708,7 @@
 <script src="./xlsx.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'v120'; // sw.js의 CACHE_NAME(gift-vN)과 반드시 같은 값으로 올린다.
+const APP_VERSION = 'v121'; // sw.js의 CACHE_NAME(gift-vN)과 반드시 같은 값으로 올린다.
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('ko-KR');
 // '…니다.' 뒤에서 줄을 바꾼다(화면에는 white-space: pre-line으로 표시).
@@ -797,6 +797,7 @@ function askConfirm(msg, yes = '확인', danger = false) {
   return new Promise(res => {
     const d = $('cdlg');
     $('cMsg').textContent = msg;
+    $('cMsg').style.textAlign = msg.includes('\n\n') ? 'left' : 'center'; // 여러 줄 안내는 왼쪽 정렬로 읽기 쉽게
     $('cYes').textContent = yes;
     $('cYes').className = danger ? 'danger' : 'ok';
     let done = false;
@@ -1495,7 +1496,7 @@ async function fillGaps() {
   return topNo;
 }
 
-/* ---------- 설정: 백업 · 복원 · 새로 시작 ---------- */
+/* ---------- 설정: 백업 · 복원 · 신규입력 ---------- */
 /* ---------- 행사 정보(이름·날짜): 백업·엑셀 파일 이름과 복원 미리보기에 사용 ---------- */
 const pad2 = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
@@ -1617,8 +1618,8 @@ function makeBackup(kind, withPast) {
     settings: { presets: presets.slice(), fs: readFs(), auto: autoOn, autoAmt, theme: currentTheme() },
   };
 }
-const KIND_LABEL = { manual: '백업', 'before-restore': '복원전자동백업', 'before-reset': '초기화전자동백업' };
-const KIND_TEXT = { manual: '수동 백업', 'before-restore': '복원 전 자동 백업', 'before-reset': '초기화 전 자동 백업' };
+const KIND_LABEL = { manual: '백업', 'before-restore': '복원전자동백업', 'before-reset': '신규입력전자동백업' };
+const KIND_TEXT = { manual: '수동 백업', 'before-restore': '복원 전 자동 백업', 'before-reset': '신규입력 전 자동 백업' };
 // 앱 안 보관함에만 저장한다(파일 다운로드 알림이 뜨지 않음). 너무 커서 저장하지 못하면 예외를 던진다.
 async function saveBackupFile(kind) {
   const obj = makeBackup(kind), text = JSON.stringify(obj, null, 1);
@@ -1797,7 +1798,7 @@ function renderView() {
     const n = document.createElement('div'); n.className = 'upd-msg'; n.textContent = '이름이 같은 다른 사람일 수 있습니다.'; box.append(n);
   } else if (!sel && !q) {
     evs.forEach(ev => vCard(box, vTitle(ev), `${ev.count}건`, fmtMan(ev.total) + '만원', () => { vSel = String(ev.id); renderView(); }));
-    if (!evs.length) empty('보관된 행사가 없습니다. 새로 시작하면 이전 행사가 자동으로 보관됩니다.');
+    if (!evs.length) empty('보관된 행사가 없습니다. 신규입력을 하면 이전 행사가 자동으로 보관됩니다.');
   } else if (!sel) {
     const list = [...people.values()].filter(p => nameMatch(p.name, q)).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
     list.forEach(p => vCard(box, p.name, `${p.recs.length}회`, fmtMan(p.total) + '만원', () => { vPerson = p.key; renderView(); }));
@@ -1974,7 +1975,7 @@ async function renderBackupList() {
     m.textContent = `${it.count}건 · ${fmtMan(it.total)}만원`;
     if (it.kind && it.kind !== 'manual') {
       const tag = document.createElement('span'); tag.className = 'tag';
-      tag.textContent = it.kind === 'before-reset' ? '초기화 전' : '복원 전';
+      tag.textContent = it.kind === 'before-reset' ? '신규입력 전' : '복원 전';
       m.appendChild(tag);
     }
     main.append(t, m);
@@ -2005,24 +2006,26 @@ async function renderBackupList() {
 $('bdClose').addEventListener('click', () => $('bdlg').close());
 $('bdFile').addEventListener('click', () => { $('bdlg').close(); $('bFile').value = ''; $('bFile').click(); });
 
-// 새로 시작(현재 내용 모두 삭제). 설정의 버튼과 입력 탭의 초기화 버튼이 같이 쓴다. say(문구, 'ok'|'err')로 결과를 알린다.
+// 신규입력(새 행사 시작): 현재 내용을 지난 행사에 보관하고 백업한 뒤 장부를 비운다. 설정의 버튼과 입력 탭의 버튼이 같이 쓴다. say(문구, 'ok'|'err')로 결과를 알린다.
 async function resetAll(say) {
-  if (!entries.size) return say('초기화할 내역이 없습니다', 'err');
-  if (!(await askConfirm('현재 내용은 백업되고, 초기화 됩니다.', '초기화', true))) return;
-  try { await saveBackupFile('before-reset'); } catch { return say('현재 내용 백업에 실패해 초기화하지 않았습니다', 'err'); }
-  let archived = 0; // 지우기 전에 이 행사를 지난 행사에 자동 보관한다(실패해도 초기화는 막지 않는다: 보관함 사본이 있다)
+  if (!entries.size) return say('저장된 내역이 없습니다. 바로 새 행사의 금액을 입력하시면 됩니다.', 'err');
+  const n = sorted().filter(e => !e.void && e.amount > 0).length, ev = getEvent();
+  const msg = `새 행사를 입력합니다.\n\n현재 내용(${ev.name || ev.date ? [ev.name, ev.date].filter(Boolean).join(' ') + ' ' : ''}${n}건)은\n· '지난 행사'에 보관되고 (조회 탭에서 볼 수 있음)\n· 설정의 백업 보관함에도 저장됩니다.\n\n입력 화면은 1번부터 새로 시작합니다.`;
+  if (!(await askConfirm(msg, '신규입력', true))) return;
+  try { await saveBackupFile('before-reset'); } catch { return say('현재 내용을 백업하지 못해 신규입력을 시작하지 않았습니다', 'err'); }
+  let archived = 0; // 비우기 전에 이 행사를 지난 행사에 자동 보관한다(실패해도 막지 않는다: 보관함 사본이 있다)
   try { archived = await archiveCurrent(); } catch {}
-  try { await dbApply([['clear']]); } catch { return say('초기화 실패: 저장소 오류', 'err'); }
+  try { await dbApply([['clear']]); } catch { return say('신규입력 실패: 저장소 오류', 'err'); }
   entries.clear();
   hwReset(0);
   setEvent({ name: '', date: '' });
   refreshAll();
-  try { navigator.vibrate && navigator.vibrate(200); } catch {} // 초기화 완료를 진동 한 번으로 알린다(iPhone은 미지원).
-  say(archived ? '초기화되었습니다. 이전 행사는 지난 행사에 보관되었고 보관함에도 백업되었습니다. 새 행사 정보는 입력 탭 위쪽에서 입력하세요.'
-               : '초기화되었습니다. 이전 내용은 보관함에 백업되었습니다. 새 행사 정보는 입력 탭 위쪽에서 입력하세요.', 'ok');
+  try { navigator.vibrate && navigator.vibrate(200); } catch {} // 완료를 진동 한 번으로 알린다(iPhone은 미지원).
+  say(archived ? '새 행사를 시작합니다. 이전 행사는 지난 행사(조회 탭)에 보관되었고 보관함에도 백업되었습니다. 입력 탭 위쪽에서 새 행사 정보를 입력하세요.'
+               : '새 행사를 시작합니다. 이전 내용은 보관함에 백업되었습니다. 입력 탭 위쪽에서 새 행사 정보를 입력하세요.', 'ok');
 }
 $('bReset').addEventListener('click', () => resetAll(bMsg));
-$('resetInput').addEventListener('click', () => resetAll((t, c) => toast(c === 'ok' ? (/지난 행사에 보관/.test(t) ? '초기화되었습니다. 이전 행사는 지난 행사에 보관되었습니다' : '초기화되었습니다. 이전 내용은 보관함에 백업되었습니다') : t, c === 'err', 3500)));
+$('resetInput').addEventListener('click', () => resetAll((t, c) => toast(c === 'ok' ? (/지난 행사/.test(t) ? '새 행사를 시작합니다. 이전 행사는 지난 행사에 보관되었습니다' : '새 행사를 시작합니다. 이전 내용은 보관함에 백업되었습니다') : t.split('.')[0], c === 'err', 3500)));
 
 /* ---------- 설정: 업데이트 확인 ---------- */
 $('verText').textContent = '현재 버전 ' + APP_VERSION;
