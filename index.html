@@ -259,7 +259,31 @@
   .fld input:focus { outline: none; border-color: var(--accent); }
   .ev-line { flex: 1; min-width: 0; padding-right: 0.75rem; text-align: right; font-size: var(--s); font-weight: 700; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ev-line[hidden] { display: none; }
-  #rdlg, #bdlg { width: min(96vw, 520px); }
+  #rdlg, #bdlg, #pdlg { width: min(96vw, 520px); }
+  /* 입력 탭 상단의 행사 표시 */
+  #evBanner { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .05rem; min-height: 3.25rem; padding: .3rem .75rem; border: 2px solid var(--comp-line); border-radius: .875rem; background: var(--comp-bg); color: var(--comp-text); text-align: center; line-height: 1.25; }
+  #evBanner b { display: block; max-width: 100%; font-size: var(--t); font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #evBanner small { font-size: var(--s); font-weight: 700; }
+  #evBanner.empty { border-style: dashed; background: var(--surface); }
+  /* 지난 행사: 수정창의 기록 상자, 정산 목록의 표시 */
+  .pastbox { margin-top: .5rem; padding: .45rem .6rem; border: 2px solid var(--accent); border-radius: 12px; background: var(--accent-bg); font-size: var(--s); line-height: 1.45; }
+  .pastbox .ph, .pastbox .pr { display: flex; justify-content: space-between; gap: .5rem; }
+  .pastbox .ph { font-weight: 900; color: var(--accent-fg); }
+  .pastbox .pr span { min-width: 0; overflow-wrap: anywhere; }
+  .pastbox .pn { margin-top: .15rem; color: var(--text2); font-size: calc(var(--s) * .85); }
+  .past-tag { display: inline-block; margin-left: 0.35rem; padding: 0 0.4rem; border-radius: 999px; background: var(--accent-bg); border: 1px solid var(--accent); color: var(--accent-fg); font-size: calc(var(--s) * 0.85); font-weight: 900; line-height: 1.35; vertical-align: middle; }
+  /* 지난 행사 보기 창 */
+  .p-head { display: flex; align-items: center; gap: .5rem; margin-bottom: .4rem; }
+  .p-head b { flex: 1; min-width: 0; font-size: var(--t); font-weight: 900; overflow-wrap: anywhere; }
+  .p-head button { flex: 0 0 auto; min-height: 2.75rem; padding: 0 .75rem; border: 2px solid var(--border); border-radius: .625rem; background: var(--surface); font-size: var(--s); font-weight: 800; color: var(--text); }
+  .p-tabs { display: flex; gap: .35rem; margin-bottom: .4rem; }
+  .p-tabs[hidden], .p-head button[hidden] { display: none; }
+  .p-tabs button { flex: 1; min-height: 2.75rem; border: 2px solid var(--border); border-radius: .625rem; background: var(--surface); font-size: var(--t); font-weight: 800; color: var(--text2); }
+  .p-tabs button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  #pQ { width: 100%; height: 2.75rem; margin-bottom: .4rem; padding: 0 .6rem; font-size: var(--s); font-weight: 700; text-align: center; border: 2px solid var(--border); border-radius: .625rem; background: var(--bg); }
+  #pList { max-height: 52vh; }
+  #pdlg .btns { display: flex; gap: 8px; margin-top: .5rem; }
+  #pdlg .btns button { flex: 1; min-height: 3.25rem; border-radius: .75rem; border: 2px solid var(--border); background: var(--surface); font-size: var(--t); font-weight: 800; color: var(--text); }
   #cdlg { margin: auto !important; }
   .c-msg { margin: .5rem .35rem .75rem; font-size: var(--t); font-weight: 700; line-height: 1.5; text-align: center; white-space: pre-line; word-break: keep-all; overflow-wrap: break-word; }
   #cdlg .btns button { min-height: 3.5rem; font-size: var(--t); }
@@ -349,6 +373,7 @@
 
 <main id="vInput">
   <div class="fit">
+    <button id="evBanner" type="button" class="empty"><b id="evbName"></b><small id="evbDate"></small></button>
     <div class="no-row">
       <label for="no">No.</label>
       <div class="no-wrap" id="noWrap">
@@ -444,6 +469,24 @@
       <div id="pDefault" class="upd-msg"></div>
     </div>
   </details>
+  <details class="sec" data-k="past">
+    <summary>지난 행사</summary>
+    <div class="sec-body">
+      <div id="pastInfo" class="upd-msg"></div>
+      <button id="pOpen" type="button" class="copy-btn">지난 행사 보기 (행사별 · 이름별)</button>
+      <div class="tools">
+        <button id="pArchive" type="button">지금 장부 보관</button>
+        <button id="pImport" type="button">백업 파일 가져오기</button>
+      </div>
+      <input id="pFile" type="file" accept=".json,application/json" hidden>
+      <div class="legend">
+        <div><b>자동 보관</b> 새로 시작하면 이전 행사가 이 폰의 앱 안에 지난 행사로 보관됩니다.</div>
+        <div><b>지금 장부 보관</b> 지금 행사를 지우지 않고 지난 행사로 보관</div>
+        <div><b>백업 파일 가져오기</b> 예전 백업 파일을 지난 행사로 추가</div>
+      </div>
+      <div id="ppMsg" class="upd-msg" role="status">지난 행사 기록에는 하객 이름·금액이 들어 있습니다. 백업 파일 내보내기에도 함께 저장됩니다.</div>
+    </div>
+  </details>
   <details class="sec" data-k="backup">
     <summary>백업 · 복원</summary>
     <div class="sec-body">
@@ -490,6 +533,7 @@
       <label>금액(만)<input id="eAmt" type="text" inputmode="decimal" autocomplete="off"></label>
       <label>비고<input id="eMemo" type="text" maxlength="100" autocomplete="off" enterkeyhint="done"></label>
     </div>
+    <div id="pastBox" class="pastbox" hidden></div>
     <label class="chkrow"><input id="eChk" type="checkbox"><span>체킹 완료 (봉투 확인함)</span></label>
     <button type="button" class="mic" id="eMic">🎤 눌러서 이름 말하기 (자동 저장)</button>
     <div id="dlgErr" role="alert"></div>
@@ -528,6 +572,7 @@
         <li><b>백업 저장</b>: 지금 장부를 앱 안에 사본으로 저장합니다. 잘못 고치거나 지웠을 때 복원에 씁니다.</li>
         <li><b>체킹 완료</b>: 봉투와 금액을 대조했으면 항목을 눌러 '체킹 완료'를 켜고 저장하세요. 목록에 ✓가 붙습니다.</li>
         <li><b>체킹완료 버튼</b>은 누를 때마다 완료만 → 체킹 안 된 것만 → 전체로 바뀝니다.</li>
+        <li><b>지난 N회</b>는 지난 행사에도 같은 이름이 있다는 표시입니다. 항목을 열면 그때 낸 금액이 보입니다.</li>
         <li><b>삭제</b>해도 번호는 남습니다. 금액을 다시 입력하면 되살아납니다.</li>
       </ul></div>
     </details>
@@ -538,6 +583,7 @@
         <li><b>백업 저장</b>: 이 폰의 이 앱 안에 사본을 저장합니다. (최근 10개)</li>
         <li><b>복원</b>: 앱 안의 사본으로 되돌립니다.</li>
         <li><b>백업 파일 내보내기</b>: 폰의 다운로드 폴더에 백업 파일로 저장합니다. 앱을 지워도 남습니다.</li>
+        <li><b>지난 행사</b>: 새로 시작하면 이전 행사가 자동으로 보관됩니다. 설정 → 지난 행사 보기에서 행사별·이름별로 볼 수 있습니다.</li>
         <li><b>행사 중간</b>엔 백업 저장, <b>끝나면</b> 백업 파일 내보내기를 꼭 하세요.</li>
       </ul></div>
     </details>
@@ -552,6 +598,24 @@
       </ul></div>
     </details>
   </div>
+</dialog>
+
+<dialog id="edlg">
+  <p class="rd-title">행사 정보</p>
+  <label class="fld">행사 이름<input id="ebName" type="text" maxlength="30" autocomplete="off" placeholder="예: 철수영희"></label>
+  <label class="fld">행사 날짜<input id="ebDate" type="date"></label>
+  <div class="btns">
+    <button type="button" id="ebCancel">취소</button>
+    <button type="button" class="ok" id="ebOk">저장</button>
+  </div>
+</dialog>
+
+<dialog id="pdlg">
+  <div class="p-head"><button type="button" id="pBack" hidden>◀ 뒤로</button><b id="pTitle">지난 행사</b></div>
+  <div class="p-tabs" id="pTabs"><button type="button" id="pTabE" class="on">행사별</button><button type="button" id="pTabP">이름별</button></div>
+  <input id="pQ" type="search" autocomplete="off">
+  <div id="pList" class="bd-list"></div>
+  <div class="btns"><button type="button" id="pClose">닫기</button></div>
 </dialog>
 
 <dialog id="bdlg">
@@ -592,7 +656,7 @@
 <script src="./xlsx.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'v118'; // sw.js의 CACHE_NAME(gift-vN)과 반드시 같은 값으로 올린다.
+const APP_VERSION = 'v119'; // sw.js의 CACHE_NAME(gift-vN)과 반드시 같은 값으로 올린다.
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('ko-KR');
 // '…니다.' 뒤에서 줄을 바꾼다(화면에는 white-space: pre-line으로 표시).
@@ -608,11 +672,12 @@ function autoBreakIn(root) {
 const DB_NAME = 'gift-ledger', STORE = 'entries';
 let dbp;
 const openDB = () => dbp || (dbp = new Promise((res, rej) => {
-  const r = indexedDB.open(DB_NAME, 2);
+  const r = indexedDB.open(DB_NAME, 3);
   r.onupgradeneeded = () => {
     const db = r.result;
     if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'no' });
     if (!db.objectStoreNames.contains('backups')) db.createObjectStore('backups', { keyPath: 'id' });
+    if (!db.objectStoreNames.contains('events')) db.createObjectStore('events', { keyPath: 'id' });
   };
   r.onsuccess = () => res(r.result);
   r.onerror = () => rej(r.error);
@@ -646,6 +711,19 @@ async function bkSave(rec) {
   const all = await bkAll();
   for (const old of all.slice(BACKUP_KEEP)) await bkDel(old.id);
 }
+// 지난 행사 보관함(앱 안): 개수 제한 없이 행사별로 보관한다.
+async function evTx(mode, fn) {
+  const db = await openDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('events', mode);
+    const out = fn(tx.objectStore('events'));
+    tx.oncomplete = () => res(out && out.result !== undefined ? out.result : undefined);
+    tx.onerror = tx.onabort = () => rej(tx.error);
+  });
+}
+const evAll = () => evTx('readonly', os => os.getAll()).then(a => a || []);
+const evPut = rec => evTx('readwrite', os => os.put(rec));
+const evDel = id => evTx('readwrite', os => os.delete(id));
 async function dbAll() {
   const db = await openDB();
   return new Promise((res, rej) => {
@@ -978,6 +1056,8 @@ function renderSum() {
     const nm = document.createElement('span'); nm.className = 'nm' + (e.name && !e.void ? '' : ' none');
     nm.textContent = e.void ? '(삭제됨)' : e.name || '(이름 없음)';
     if (isDup(e)) { const t = document.createElement('span'); t.className = 'dup-tag'; t.textContent = '동명'; nm.appendChild(t); }
+    const pc = e.void ? 0 : (pastIndex.get(nameKey(e.name)) || []).length;
+    if (pc) { const t = document.createElement('span'); t.className = 'past-tag'; t.textContent = `지난 ${pc}회`; nm.appendChild(t); }
     if (e.memo) { const s = document.createElement('small'); s.textContent = e.memo; nm.appendChild(s); }
     const a = document.createElement('span'); a.className = 'a';
     if (e.chk && !e.void) { const c = document.createElement('span'); c.className = 'ck'; c.textContent = '✓'; a.append(c); }
@@ -1009,6 +1089,7 @@ function openEdit(no) {
   stopMic();
   editing = no;
   $('eNo').value = e.no; $('eName').value = e.name || ''; $('eAmt').value = e.void ? '' : toMan(e.amount); $('eMemo').value = e.memo || '';
+  renderPastBox();
   $('eChk').checked = !!e.chk && !e.void;
   $('dlgErr').textContent = e.void ? '삭제된 번호입니다. 금액을 입력하고 저장하면 복구됩니다' : '';
   $('eDel').hidden = !!e.void;
@@ -1145,6 +1226,7 @@ const VOICE_DELAY_MS = 100;
 let autoOn = true, autoTimer = null, autoArmed = false, voiceInput = false;
 try { autoOn = localStorage.getItem('auto') !== '0'; } catch {}
 const clearAuto = () => { clearTimeout(autoTimer); autoTimer = null; };
+$('eName').addEventListener('input', () => { renderPastBox(); placeDlg(); });
 $('eName').addEventListener('input', () => {
   clearAuto();
   const fromVoice = voiceInput;
@@ -1380,7 +1462,20 @@ function renderEvent() {
   const line = $('evLine');
   line.hidden = !(ev.name || ev.date);
   line.textContent = [ev.name, ev.date].filter(Boolean).join(' · ');
+  // 입력 탭 상단의 행사 표시
+  $('evbName').textContent = ev.name || (ev.date ? '(행사 이름 없음)' : '행사 정보를 입력하세요');
+  $('evbDate').textContent = ev.date ? `${ev.date} · 누르면 수정` : '누르면 이름·날짜를 입력합니다';
+  $('evBanner').classList.toggle('empty', !(ev.name || ev.date));
 }
+// 입력 탭 상단의 행사 표시를 누르면 그 자리에서 이름·날짜를 입력한다.
+$('evBanner').addEventListener('click', () => {
+  const ev = getEvent();
+  $('ebName').value = ev.name; $('ebDate').value = ev.date;
+  $('edlg').showModal();
+  setTimeout(() => $('ebName').focus(), 0);
+});
+$('ebCancel').addEventListener('click', () => $('edlg').close());
+$('ebOk').addEventListener('click', () => { setEvent({ name: $('ebName').value, date: $('ebDate').value }); $('edlg').close(); });
 $('evName').addEventListener('input', () => setEvent({ name: $('evName').value, date: getEvent().date }));
 $('evDate').addEventListener('change', () => setEvent({ name: getEvent().name, date: $('evDate').value }));
 const safeName = t => t.replace(/[\\/:*?"<>|\s]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 30);
@@ -1410,9 +1505,11 @@ const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0');
 function bMsg(t, cls) { const m = $('bMsg'); m.textContent = brk(t); m.className = 'upd-msg' + (cls ? ' ' + cls : ''); }
 const hwReset = n => { try { localStorage.setItem('hw', String(n)); } catch {} };
 function readFs() { const f = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fs')); return f > 0 ? f : 1; }
-function makeBackup(kind) {
+function makeBackup(kind, withPast) {
   const sm = summarize(sorted());
   return {
+    // 지난 행사는 파일로 내보낼 때만 함께 담는다(앱 안 사본에는 넣지 않아 크기를 작게 유지).
+    ...(withPast ? { pastEvents: pastEvents.map(({ name, date, savedAt, entries: en }) => ({ name, date, savedAt, entries: en })) } : {}),
     app: 'wedding-ledger', format: BACKUP_FORMAT, appVersion: APP_VERSION, savedAt: new Date().toISOString(), kind,
     event: getEvent(),
     summary: { count: sm.count, voided: sm.voided, totalWon: sm.total, maxNo: sm.maxNo, firstAt: sm.first, lastAt: sm.last },
@@ -1433,7 +1530,7 @@ async function saveBackupFile(kind) {
 // 파일로 내보낸다. 가능하면 공유 창(다운로드 알림 없음)으로 저장할 곳을 고르게 하고, 불가능하면 다운로드한다.
 // 반환: 'shared' | 'cancel' | 'download'
 async function exportBackupFile() {
-  const text = JSON.stringify(makeBackup('manual'), null, 1);
+  const text = JSON.stringify(makeBackup('manual', true), null, 1);
   const name = `${filePrefix()}_백업_${dateForName()}_${stamp()}.json`;
   if (navigator.canShare && navigator.share) {
     // 일부 기기는 JSON 형식을 공유 대상으로 받지 않아, 텍스트 형식으로도 시도한다.
@@ -1475,8 +1572,167 @@ function parseBackup(text) {
   const evo = o.event && typeof o.event === 'object' ? o.event : {};
   const saved = typeof o.savedAt === 'string' && !isNaN(new Date(o.savedAt)) ? o.savedAt : '';
   const meta = { eventName: String(evo.name || '').trim().slice(0, 30), eventDate: validDate(evo.date) ? evo.date : '', savedAt: saved, kind: KIND_TEXT[o.kind] ? o.kind : '', hasEvent: !!o.event };
-  return { meta, list, hw, presets: presetsOk ? pr : null, fs: fsOk ? st.fs : null, auto: typeof st.auto === 'boolean' ? st.auto : null, autoAmt: typeof st.autoAmt === 'boolean' ? st.autoAmt : null, theme: themeOk(st.theme) ? st.theme : null };
+  // 파일에 함께 담긴 지난 행사(있으면). 형식이 맞지 않는 항목은 건너뛴다.
+  const past = [];
+  for (const p of (Array.isArray(o.pastEvents) ? o.pastEvents.slice(0, 300) : [])) {
+    if (!p || !Array.isArray(p.entries) || p.entries.length > 20000) continue;
+    const ents = [];
+    for (const e of p.entries) {
+      if (!e || !Number.isInteger(e.amount) || e.amount <= 0 || e.amount > 1e9) continue;
+      ents.push({ no: Number.isInteger(e.no) ? e.no : 0, name: String(e.name || '').trim().slice(0, 40), amount: e.amount, memo: String(e.memo || '').trim().slice(0, 100) });
+    }
+    if (ents.length) past.push({ name: String(p.name || '').trim().slice(0, 30), date: validDate(p.date) ? p.date : '', savedAt: Number.isFinite(p.savedAt) ? p.savedAt : 0, entries: ents });
+  }
+  return { meta, list, past, hw, presets: presetsOk ? pr : null, fs: fsOk ? st.fs : null, auto: typeof st.auto === 'boolean' ? st.auto : null, autoAmt: typeof st.autoAmt === 'boolean' ? st.autoAmt : null, theme: themeOk(st.theme) ? st.theme : null };
 }
+/* ---------- 지난 행사: 여러 행사에 걸쳐 같은 이름이 낸 금액을 행사별·이름별로 보여준다 ---------- */
+let pastEvents = [];        // 보관된 지난 행사 목록
+let pastIndex = new Map();  // 이름(공백·대소문자 무시) -> 기록 목록(최근 행사 먼저)
+const evTitle = ev => [ev.date, ev.name || '(행사 이름 없음)'].filter(Boolean).join(' ');
+const evStamp = ev => (ev.date && !isNaN(new Date(ev.date)) ? new Date(ev.date).getTime() : ev.savedAt) || 0;
+function buildPastIndex() {
+  pastIndex = new Map();
+  pastEvents.forEach(ev => ev.entries.forEach(e => {
+    const k = nameKey(e.name);
+    if (!k) return;
+    if (!pastIndex.has(k)) pastIndex.set(k, []);
+    pastIndex.get(k).push({ evId: ev.id, evName: ev.name, evDate: ev.date, stamp: evStamp(ev), no: e.no, name: e.name, amount: e.amount, memo: e.memo || '' });
+  }));
+  pastIndex.forEach(list => list.sort((a, b) => b.stamp - a.stamp || a.no - b.no));
+}
+async function loadPast() {
+  try { pastEvents = await evAll(); } catch { pastEvents = []; }
+  buildPastIndex();
+  if ($('pastInfo')) $('pastInfo').textContent = pastEvents.length ? `보관된 지난 행사 ${pastEvents.length}개 · 이름 ${pastIndex.size}명` : '보관된 지난 행사가 없습니다.';
+}
+// 행사 이름·날짜가 같으면 같은 행사로 보고 덮어쓴다. 둘 다 비어 있으면 첫 입력 시각으로 구분한다.
+const eventKey = (ev, firstTs) => (ev.name || ev.date) ? `${ev.name}|${ev.date}` : `unnamed:${firstTs || 0}`;
+async function archiveEvent(ev, list, firstTs) {
+  const rows = list.filter(e => !e.void && e.amount > 0).map(e => ({ no: e.no, name: e.name || '', amount: e.amount, memo: e.memo || '' }));
+  if (!rows.length) return 0;
+  const key = eventKey(ev, firstTs), old = pastEvents.find(x => x.key === key);
+  await evPut({ id: old ? old.id : Date.now(), key, name: ev.name || '', date: ev.date || '', savedAt: Date.now(), count: rows.length, total: rows.reduce((s, e) => s + e.amount, 0), entries: rows });
+  await loadPast();
+  return rows.length;
+}
+const archiveCurrent = () => archiveEvent(getEvent(), sorted(), summarize(sorted()).first);
+// 이미 보관된 행사(같은 키)는 건드리지 않고 없는 것만 추가한다. 추가한 개수를 돌려준다.
+async function mergePast(list) {
+  let added = 0, seq = 0;
+  for (const p of list) {
+    const key = eventKey(p, p.savedAt);
+    if (pastEvents.some(x => x.key === key)) continue;
+    await evPut({ id: Date.now() + (seq++), key, name: p.name, date: p.date, savedAt: p.savedAt || Date.now(), count: p.entries.length, total: p.entries.reduce((s, e) => s + e.amount, 0), entries: p.entries });
+    added++;
+  }
+  if (added) await loadPast();
+  return added;
+}
+// 수정창: 입력한 이름의 지난 행사 기록
+function renderPastBox() {
+  const box = $('pastBox'), list = pastIndex.get(nameKey($('eName').value));
+  box.textContent = '';
+  if (!list || !list.length) { box.hidden = true; return; }
+  const row = (cls, a, b) => { const d = document.createElement('div'); d.className = cls; const x = document.createElement('span'), y = document.createElement('b'); x.textContent = a; y.textContent = b; d.append(x, y); return d; };
+  box.append(row('ph', `지난 행사 기록 · ${list.length}회`, `합계 ${fmtMan(list.reduce((s, r) => s + r.amount, 0))}만원`));
+  list.slice(0, 4).forEach(r => box.append(row('pr', [r.evDate, r.evName || '(행사 이름 없음)'].filter(Boolean).join(' '), fmtMan(r.amount) + '만원')));
+  if (list.length > 4) { const m = document.createElement('div'); m.className = 'pn'; m.textContent = `…외 ${list.length - 4}건 (설정 → 지난 행사 보기)`; box.append(m); }
+  const n = document.createElement('div'); n.className = 'pn'; n.textContent = '이름이 같은 다른 사람일 수 있습니다.'; box.append(n);
+  box.hidden = false;
+}
+function ppMsg(t, cls) { const m = $('ppMsg'); m.textContent = brk(t); m.className = 'upd-msg' + (cls ? ' ' + cls : ''); }
+// 지난 행사 보기 창: 행사별 / 이름별, 상세, 검색
+let pView = { mode: 'events', detail: null };
+function pastPeople() {
+  return [...pastIndex.entries()].map(([k, recs]) => ({ key: k, name: recs[0].name, recs, total: recs.reduce((s, r) => s + r.amount, 0) }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+}
+function renderPastDlg() {
+  const box = $('pList'), q = $('pQ').value.trim().toLowerCase(), d = pView.detail;
+  box.textContent = '';
+  $('pBack').hidden = !d;
+  $('pTabs').hidden = !!d;
+  $('pTabE').classList.toggle('on', pView.mode === 'events');
+  $('pTabP').classList.toggle('on', pView.mode === 'people');
+  const card = (title, meta, right, onclick) => {
+    const c = document.createElement('div'); c.className = 'bd-item';
+    const m = document.createElement('div'); m.className = 'bd-main';
+    const b = document.createElement('b'); b.textContent = title; b.style.whiteSpace = 'normal'; b.style.wordBreak = 'keep-all';
+    const t = document.createElement('div'); t.className = 'meta'; t.textContent = meta;
+    m.append(b, t); c.append(m);
+    if (right) { const r = document.createElement('b'); r.textContent = right; r.style.flex = '0 0 auto'; c.append(r); }
+    if (onclick) { c.style.cursor = 'pointer'; c.onclick = onclick; }
+    box.append(c); return c;
+  };
+  const empty = t => { const e = document.createElement('div'); e.className = 'upd-msg'; e.textContent = t; box.append(e); };
+  if (d && d.type === 'event') {
+    const ev = pastEvents.find(x => x.id === d.id);
+    if (!ev) { pView.detail = null; return renderPastDlg(); }
+    $('pTitle').textContent = evTitle(ev);
+    $('pQ').placeholder = '이름 검색 (초성 가능)';
+    const rows = ev.entries.filter(e => !q || nameMatch(e.name || '', q) || (e.memo || '').toLowerCase().includes(q) || String(e.no) === q).sort((a, b) => a.no - b.no);
+    card(`${ev.count}건`, '합계', fmtMan(ev.total) + '만원');
+    rows.forEach(e => card(`${e.no}번 ${e.name || '(이름 없음)'}`, e.memo || '', fmtMan(e.amount) + '만원'));
+    if (!rows.length) empty('검색 결과가 없습니다');
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'danger-btn'; del.textContent = '이 행사 삭제';
+    del.onclick = async () => {
+      if (!(await askConfirm(`'${evTitle(ev)}' 기록을 지난 행사에서 삭제할까요?`, '삭제', true))) return;
+      try { await evDel(ev.id); } catch {}
+      await loadPast(); pView.detail = null; renderPastDlg();
+    };
+    box.append(del);
+  } else if (d && d.type === 'person') {
+    const recs = pastIndex.get(d.key) || [];
+    if (!recs.length) { pView.detail = null; return renderPastDlg(); }
+    $('pTitle').textContent = recs[0].name;
+    $('pQ').placeholder = '행사 검색';
+    const total = recs.reduce((s, r) => s + r.amount, 0);
+    card(`${recs.length}회`, '합계', fmtMan(total) + '만원');
+    recs.filter(r => !q || [r.evDate, r.evName].join(' ').toLowerCase().includes(q)).forEach(r =>
+      card([r.evDate, r.evName || '(행사 이름 없음)'].filter(Boolean).join(' '), [r.no ? `${r.no}번` : '', r.memo].filter(Boolean).join(' · '), fmtMan(r.amount) + '만원'));
+    const n = document.createElement('div'); n.className = 'upd-msg'; n.textContent = '이름이 같은 다른 사람일 수 있습니다.'; box.append(n);
+  } else if (pView.mode === 'people') {
+    $('pTitle').textContent = '지난 행사 · 이름별';
+    $('pQ').placeholder = '이름 검색 (초성 가능)';
+    const ppl = pastPeople().filter(p => !q || nameMatch(p.name, q));
+    ppl.forEach(p => card(p.name, `${p.recs.length}회`, fmtMan(p.total) + '만원', () => { pView.detail = { type: 'person', key: p.key }; $('pQ').value = ''; renderPastDlg(); }));
+    if (!ppl.length) empty(pastEvents.length ? '검색 결과가 없습니다' : '보관된 지난 행사가 없습니다');
+  } else {
+    $('pTitle').textContent = '지난 행사 · 행사별';
+    $('pQ').placeholder = '행사 이름 또는 하객 이름 검색';
+    const evs = pastEvents.filter(ev => !q || evTitle(ev).toLowerCase().includes(q) || ev.entries.some(e => nameMatch(e.name || '', q))).sort((a, b) => evStamp(b) - evStamp(a));
+    evs.forEach(ev => card(evTitle(ev), `${ev.count}건`, fmtMan(ev.total) + '만원', () => { pView.detail = { type: 'event', id: ev.id }; $('pQ').value = ''; renderPastDlg(); }));
+    if (!evs.length) empty(pastEvents.length ? '검색 결과가 없습니다' : '보관된 지난 행사가 없습니다. 새로 시작하면 이전 행사가 자동으로 보관됩니다.');
+  }
+  $('pList').scrollTop = 0;
+}
+$('pOpen').addEventListener('click', async () => { await loadPast(); pView = { mode: 'events', detail: null }; $('pQ').value = ''; renderPastDlg(); $('pdlg').showModal(); });
+$('pClose').addEventListener('click', () => $('pdlg').close());
+$('pBack').addEventListener('click', () => { pView.detail = null; $('pQ').value = ''; renderPastDlg(); });
+$('pTabE').addEventListener('click', () => { pView.mode = 'events'; $('pQ').value = ''; renderPastDlg(); });
+$('pTabP').addEventListener('click', () => { pView.mode = 'people'; $('pQ').value = ''; renderPastDlg(); });
+$('pQ').addEventListener('input', renderPastDlg);
+$('pArchive').addEventListener('click', async () => {
+  if (!entries.size || !summarize(sorted()).count) return ppMsg('보관할 내역이 없습니다', 'err');
+  try { const n = await archiveCurrent(); ppMsg(`지금 행사를 지난 행사에 보관했습니다 (${n}건). 같은 행사 이름·날짜는 최신 내용으로 덮어씁니다.`, 'ok'); }
+  catch { ppMsg('보관하지 못했습니다: 저장소 오류', 'err'); }
+});
+$('pImport').addEventListener('click', () => { $('pFile').value = ''; $('pFile').click(); });
+$('pFile').addEventListener('change', async () => {
+  const f = $('pFile').files[0];
+  if (!f) return;
+  if (f.size > MAX_BACKUP_BYTES) return ppMsg('파일이 너무 큽니다', 'err');
+  let data;
+  try { data = parseBackup(await f.text()); } catch (e) { return ppMsg('가져오기 실패: ' + e.message, 'err'); }
+  try {
+    const ev = { name: data.meta.eventName, date: data.meta.eventDate };
+    if (!ev.name && !ev.date && data.meta.savedAt) ev.date = data.meta.savedAt.slice(0, 10);
+    const n = await archiveEvent(ev, data.list, summarize(data.list).first);
+    const added = await mergePast(data.past);
+    ppMsg(`가져왔습니다: ${evTitle(ev)} ${n}건` + (added ? `, 파일에 들어 있던 지난 행사 ${added}개` : '') + '.', n || added ? 'ok' : 'err');
+  } catch { ppMsg('가져오지 못했습니다: 저장소 오류', 'err'); }
+});
+
 function refreshAll() {
   renderPresets(); renderAuto(); renderAutoAmt(); renderTheme(); markSize(); renderSum();
   amount = 0; $('manual').value = ''; $('q').value = ''; noNameOnly = false; dupOnly = false; chkMode = 0;
@@ -1490,7 +1746,7 @@ $('bBackup').addEventListener('click', async () => {
   toast('백업했습니다');
 });
 $('bExport').addEventListener('click', async () => {
-  if (!entries.size) return bMsg('내보낼 내역이 없습니다', 'err');
+  if (!entries.size && !pastEvents.length) return bMsg('내보낼 내역이 없습니다', 'err');
   const r = await exportBackupFile();
   if (r === 'cancel') return bMsg('내보내기를 취소했습니다.');
   bMsg(r === 'shared' ? '저장할 곳을 선택해 백업 파일을 내보냈습니다.' : '백업 파일을 내보냈습니다. 다운로드 폴더에서 찾을 수 있습니다.', 'ok');
@@ -1547,7 +1803,9 @@ async function restoreFrom(data) {
   setEvent({ name: data.meta.eventName, date: data.meta.eventDate });
   await fillGaps();
   refreshAll();
-  bMsg(`복원했습니다: ${live}건. 이전 내용은 보관함에 백업되었습니다.`, 'ok');
+  let addedPast = 0;
+  try { addedPast = await mergePast(data.past || []); } catch {}
+  bMsg(`복원했습니다: ${live}건.` + (addedPast ? ` 지난 행사 ${addedPast}개를 함께 불러왔습니다.` : '') + ' 이전 내용은 보관함에 백업되었습니다.', 'ok');
 }
 $('bFile').addEventListener('change', async () => {
   const f = $('bFile').files[0];
@@ -1634,16 +1892,19 @@ async function resetAll(say) {
   if (!entries.size) return say('초기화할 내역이 없습니다', 'err');
   if (!(await askConfirm('현재 내용은 백업되고, 초기화 됩니다.', '초기화', true))) return;
   try { await saveBackupFile('before-reset'); } catch { return say('현재 내용 백업에 실패해 초기화하지 않았습니다', 'err'); }
+  let archived = 0; // 지우기 전에 이 행사를 지난 행사에 자동 보관한다(실패해도 초기화는 막지 않는다: 보관함 사본이 있다)
+  try { archived = await archiveCurrent(); } catch {}
   try { await dbApply([['clear']]); } catch { return say('초기화 실패: 저장소 오류', 'err'); }
   entries.clear();
   hwReset(0);
   setEvent({ name: '', date: '' });
   refreshAll();
   try { navigator.vibrate && navigator.vibrate(200); } catch {} // 초기화 완료를 진동 한 번으로 알린다(iPhone은 미지원).
-  say('초기화되었습니다. 이전 내용은 보관함에 백업되었습니다. 새 행사 정보는 행사 정보 항목에서 입력하세요.', 'ok');
+  say(archived ? '초기화되었습니다. 이전 행사는 지난 행사에 보관되었고 보관함에도 백업되었습니다. 새 행사 정보는 입력 탭 위쪽에서 입력하세요.'
+               : '초기화되었습니다. 이전 내용은 보관함에 백업되었습니다. 새 행사 정보는 입력 탭 위쪽에서 입력하세요.', 'ok');
 }
 $('bReset').addEventListener('click', () => resetAll(bMsg));
-$('resetInput').addEventListener('click', () => resetAll((t, c) => toast(c === 'ok' ? '초기화되었습니다. 이전 내용은 보관함에 백업되었습니다' : t, c === 'err', 3500)));
+$('resetInput').addEventListener('click', () => resetAll((t, c) => toast(c === 'ok' ? (/지난 행사에 보관/.test(t) ? '초기화되었습니다. 이전 행사는 지난 행사에 보관되었습니다' : '초기화되었습니다. 이전 내용은 보관함에 백업되었습니다') : t, c === 'err', 3500)));
 
 /* ---------- 설정: 업데이트 확인 ---------- */
 $('verText').textContent = '현재 버전 ' + APP_VERSION;
@@ -1766,6 +2027,7 @@ document.querySelectorAll('.upd-msg').forEach(autoBreakIn);
   } catch {
     toast('저장소를 열 수 없습니다', true);
   }
+  await loadPast();
   const topNo = await fillGaps();
   $('no').value = topNo + 1;
   renderPresets();
