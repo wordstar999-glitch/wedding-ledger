@@ -171,6 +171,7 @@
   .tools #btnXlsx { background: var(--excel-bg); border-color: var(--excel-line); color: var(--excel-fg); }
   /* 한 줄 세 칸(엑셀 저장 · 엑셀 공유 · 백업 저장)이 폰 한 줄에 들어가도록 글자를 화면 폭에 맞춘다. */
   .tools button { min-width: 0; padding: 0 0.15rem; white-space: nowrap; font-size: var(--t); line-height: 1.2; }
+  .tools #btnBackupSum { font-size: min(var(--t), 4.5vw); }
   /* 검색창 안내: 입력칸이 비어 있을 때만 '이름 검색'(큰 글자)과 괄호 안 설명(작은 글자)을 한 줄로 보여준다. */
   .q-wrap { position: relative; }
   .q-hint { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; gap: .35em; padding: 0 .4rem; pointer-events: none; white-space: nowrap; overflow: hidden; color: var(--strong); font-weight: 800; font-size: min(var(--t), 5.4vw); }
@@ -259,7 +260,9 @@
   .fld input:focus { outline: none; border-color: var(--accent); }
   .ev-line { flex: 1; min-width: 0; padding-right: 0.75rem; text-align: right; font-size: var(--s); font-weight: 700; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ev-line[hidden] { display: none; }
-  #rdlg, #bdlg, #sdlg { width: min(96vw, 520px); }
+  #rdlg, #bdlg, #sdlg, #gdlg { width: min(96vw, 520px); }
+  #gdlg .btns { display: flex; gap: 8px; margin-top: .5rem; }
+  #gdlg .btns button { flex: 1; min-height: 3.25rem; border-radius: .75rem; border: 2px solid var(--border); background: var(--surface); font-size: var(--t); font-weight: 800; color: var(--text); }
   /* 입력 탭 상단의 행사 표시 */
   #evBanner { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .05rem; min-height: 3.25rem; padding: .3rem .75rem; border: 2px solid var(--comp-line); border-radius: .875rem; background: var(--comp-bg); color: var(--comp-text); text-align: center; line-height: 1.25; }
   #evBanner b { display: block; max-width: 100%; font-size: var(--t); font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -421,7 +424,7 @@
   </div>
   <div class="tools">
     <button id="btnXlsx" type="button" class="fill">엑셀 저장</button>
-    <button id="btnBackupSum" type="button">백업 저장</button>
+    <button id="btnBackupSum" type="button">백업저장(폰db)</button>
   </div>
   <div class="filters">
     <button id="fDup" type="button" aria-pressed="false"><span>동명이인</span><b id="fDupN">0</b></button>
@@ -504,26 +507,45 @@
         <div><b>지금 장부 보관</b> 지금 행사를 지우지 않고 지난 행사로 보관</div>
         <div><b>백업 파일 가져오기</b> 예전 백업 파일을 지난 행사로 추가</div>
       </div>
-      <div id="ppMsg" class="upd-msg" role="status">지난 행사 기록에는 하객 이름·금액이 들어 있습니다. 백업 파일 내보내기에도 함께 저장됩니다.</div>
+      <div id="ppMsg" class="upd-msg" role="status">지난 행사 기록에는 하객 이름·금액이 들어 있습니다. 백업파일저장(폰)·백업저장(구글드라이브)에도 함께 저장됩니다.</div>
     </div>
   </details>
   <details class="sec" data-k="backup">
     <summary>백업 · 복원</summary>
     <div class="sec-body">
       <div class="tools">
-        <button id="bBackup" type="button" class="fill">백업 저장</button>
+        <button id="bBackup" type="button" class="fill">백업저장(폰db)</button>
         <button id="bRestore" type="button">복원</button>
       </div>
-      <button id="bExport" type="button" class="copy-btn">백업 파일 내보내기</button>
+      <button id="bExport" type="button" class="copy-btn">백업파일저장(폰)</button>
+      <button id="bDrive" type="button" class="copy-btn">백업저장(구글드라이브)</button>
       <input id="bFile" type="file" accept=".json,application/json" hidden>
       <button id="bReset" type="button" class="danger-btn">신규입력 (새 행사 시작)</button>
       <div class="legend">
-        <div><b>백업 저장</b> 이 폰의 이 앱 안에 백업 사본 저장 (최근 10개)</div>
+        <div><b>백업저장(폰db)</b> 이 폰의 이 앱 안에 백업 사본 저장 (최근 10개)</div>
         <div><b>복원</b> 앱 안의 백업 사본으로 되돌리기</div>
-        <div><b>백업 파일 내보내기</b> 폰의 다운로드 폴더에 백업 파일로 저장 (앱을 지워도 남음)</div>
+        <div><b>백업파일저장(폰)</b> 폰의 다운로드 폴더에 백업 파일로 저장 (앱을 지워도 남음)</div>
+        <div><b>백업저장(구글드라이브)</b> 본인 구글 드라이브에 저장 (계정은 아래 구글 드라이브 항목에서 선택)</div>
         <div><b>신규입력</b> 새 행사를 시작합니다. 현재 내용은 지난 행사(조회 탭)에 보관되고 보관함에도 백업됩니다.</div>
       </div>
       <div id="bMsg" class="upd-msg" role="status">내보낸 파일에는 하객 이름·금액이 들어 있습니다. 보관에 주의하세요.</div>
+    </div>
+  </details>
+  <details class="sec" data-k="gdrive">
+    <summary>구글 드라이브</summary>
+    <div class="sec-body">
+      <div id="gdStatus" class="upd-msg"></div>
+      <div class="tools">
+        <button id="gdSel" type="button" class="fill">계정 선택</button>
+        <button id="gdOff" type="button" hidden>연결 해제</button>
+      </div>
+      <button id="gdLoad" type="button" class="copy-btn">드라이브에서 불러오기</button>
+      <div class="legend">
+        <div><b>계정 선택</b> 백업을 저장할 본인의 구글 계정을 고릅니다.</div>
+        <div><b>저장 위치</b> 내 드라이브의 '축의금 장부 백업' 폴더입니다. 이 앱이 만든 파일만 접근합니다.</div>
+        <div><b>불러오기</b> 드라이브에 저장한 백업 파일을 골라 복원합니다.</div>
+      </div>
+      <div id="gdMsg" class="upd-msg" role="status"></div>
     </div>
   </details>
   <details class="sec" data-k="ver">
@@ -590,7 +612,7 @@
         <li><b>말하기로 이름을 입력</b>하면 0.1초 뒤 자동 저장되고 다음 빈 항목이 열립니다. 키보드로 입력할 때는 저장 버튼을 누르세요.</li>
         <li><b>동명이인</b> 버튼을 누르면 동명이인만 모아 표시하고, 이름 옆에 '동명'이 붙습니다.</li>
         <li><b>엑셀 저장</b>: 번호·이름·금액·비고를 표로 저장합니다. 정리하거나 보낼 때 쓰세요. 앱으로 다시 불러올 수는 없습니다.</li>
-        <li><b>백업 저장</b>: 지금 장부를 앱 안에 사본으로 저장합니다. 잘못 고치거나 지웠을 때 복원에 씁니다.</li>
+        <li><b>백업저장(폰db)</b>: 지금 장부를 앱 안에 사본으로 저장합니다. 잘못 고치거나 지웠을 때 복원에 씁니다.</li>
         <li><b>체킹 완료</b>: 봉투와 금액을 대조했으면 항목을 눌러 '체킹 완료'를 켜고 저장하세요. 목록에 ✓가 붙습니다.</li>
         <li><b>체킹완료 버튼</b>은 누를 때마다 완료만 → 체킹 안 된 것만 → 전체로 바뀝니다.</li>
         <li><b>지난 N회</b>는 지난 행사에도 같은 이름이 있다는 표시입니다. 항목을 열면 그때 낸 금액이 보입니다.</li>
@@ -611,11 +633,12 @@
       <summary>설정</summary>
       <div class="sec-body"><ul>
         <li><b>행사 정보</b>(이름·날짜)는 입력 탭 맨 위의 행사 표시를 눌러 입력하세요. 파일 이름에 들어갑니다.</li>
-        <li><b>백업 저장</b>: 이 폰의 이 앱 안에 사본을 저장합니다. (최근 10개)</li>
+        <li><b>백업저장(폰db)</b>: 이 폰의 이 앱 안에 사본을 저장합니다. (최근 10개)</li>
         <li><b>복원</b>: 앱 안의 사본으로 되돌립니다.</li>
-        <li><b>백업 파일 내보내기</b>: 폰의 다운로드 폴더에 백업 파일로 저장합니다. 앱을 지워도 남습니다.</li>
+        <li><b>백업파일저장(폰)</b>: 폰의 다운로드 폴더에 백업 파일로 저장합니다. 앱을 지워도 남습니다.</li>
+        <li><b>백업저장(구글드라이브)</b>: 본인 구글 드라이브에 저장합니다. 설정 → 구글 드라이브에서 계정을 먼저 선택하세요. 인터넷이 필요합니다.</li>
         <li><b>지난 행사</b>: 신규입력을 하면 이전 행사가 자동으로 보관됩니다. 조회 탭에서 행사별·이름별로 볼 수 있습니다.</li>
-        <li><b>행사 중간</b>엔 백업 저장, <b>끝나면</b> 백업 파일 내보내기를 꼭 하세요.</li>
+        <li><b>행사 중간</b>엔 백업저장(폰db), <b>끝나면</b> 백업파일저장(폰) 또는 백업저장(구글드라이브)을 꼭 하세요.</li>
       </ul></div>
     </details>
     <details class="sec" data-h="etc">
@@ -623,7 +646,7 @@
       <div class="sec-body"><ul>
         <li><b>설치</b>는 전달받은 주소를 클릭하면 할 수 있습니다.</li>
         <li><b>인터넷이 없어도</b> 쓸 수 있습니다. 말하기 입력만 인터넷이 필요합니다.</li>
-        <li><b>장부는 이 휴대폰에만</b> 저장됩니다. 앱을 지우면 사라지니 백업 파일을 내보내 두세요.</li>
+        <li><b>장부는 이 휴대폰에만</b> 저장됩니다. 앱을 지우면 사라지니 백업파일저장(폰)이나 백업저장(구글드라이브)을 해 두세요.</li>
         <li><b>엑셀 파일</b>은 보는 용도이고, <b>백업 파일</b>은 되돌리는 용도입니다.</li>
         <li><b>새 버전</b>은 앱을 두 번 열면 적용됩니다.</li>
       </ul></div>
@@ -681,6 +704,12 @@
   </div>
 </dialog>
 
+<dialog id="gdlg">
+  <p class="rd-title">구글 드라이브 백업 목록</p>
+  <div id="gdList" class="bd-list"></div>
+  <div class="btns"><button type="button" id="gdClose">닫기</button></div>
+</dialog>
+
 <dialog id="bdlg">
   <p class="rd-title">백업 보관함</p>
   <div id="bdList" class="bd-list"></div>
@@ -719,7 +748,7 @@
 <script src="./xlsx.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'v126'; // sw.js의 CACHE_NAME(gift-vN)과 반드시 같은 값으로 올린다.
+const APP_VERSION = 'v127'; // sw.js의 CACHE_NAME(gift-vN)과 반드시 같은 값으로 올린다.
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('ko-KR');
 // '…니다.' 뒤에서 줄을 바꾼다(화면에는 white-space: pre-line으로 표시).
@@ -1345,7 +1374,7 @@ function download(file) {
 $('btnXlsx').addEventListener('click', () => {
   if (!entries.size) return toast('내보낼 내역이 없습니다', true);
   download(makeFile());
-  showUndo('엑셀 저장됨. 내 파일 → 다운로드에서 보내세요.', async () => { const r = await exportBackupFile(); if (r !== 'cancel') toast('백업 파일을 내보냈습니다'); }, '백업 파일 내보내기', 7000);
+  showUndo('엑셀 저장됨. 내 파일 → 다운로드에서 보내세요.', async () => { const r = await exportBackupFile(); if (r !== 'cancel') toast('백업 파일을 내보냈습니다'); }, '백업파일저장(폰)', 7000);
 });
 /* 일련번호 숫자의 세로 가운데: 입력칸 글자는 투명으로 두고, 숫자 모양의 실제 높이를 재서 SVG로 칸 한가운데에 그린다.
    (기기 글꼴마다 줄 안에서 숫자가 놓이는 높이가 달라 CSS만으로는 맞출 수 없다.) */
@@ -1372,7 +1401,7 @@ function drawNo() {
 (function loop() { drawNo(); requestAnimationFrame(loop); })();
 $('btnBackupSum').addEventListener('click', async () => {
   if (!entries.size) return toast('백업할 내역이 없습니다', true);
-  try { await saveBackupFile('manual'); } catch { return toast('백업하지 못했습니다. 설정의 백업 파일 내보내기를 사용하세요', true); }
+  try { await saveBackupFile('manual'); } catch { return toast('백업하지 못했습니다. 설정의 백업파일저장(폰)을 사용하세요', true); }
   toast('백업했습니다');
 });
 /* ---------- 탭 ---------- */
@@ -1896,7 +1925,7 @@ function refreshAll() {
 }
 $('bBackup').addEventListener('click', async () => {
   if (!entries.size) return bMsg('백업할 내역이 없습니다', 'err');
-  try { await saveBackupFile('manual'); } catch { return bMsg('백업하지 못했습니다. 백업 파일 내보내기를 사용하세요.', 'err'); }
+  try { await saveBackupFile('manual'); } catch { return bMsg('백업하지 못했습니다. 백업파일저장(폰)을 사용하세요.', 'err'); }
   bMsg('백업했습니다.', 'ok');
   toast('백업했습니다');
 });
@@ -1904,7 +1933,7 @@ $('bExport').addEventListener('click', async () => {
   if (!entries.size && !pastEvents.length) return bMsg('내보낼 내역이 없습니다', 'err');
   const r = await exportBackupFile();
   if (r === 'cancel') return bMsg('내보내기를 취소했습니다.');
-  bMsg(r === 'shared' ? '저장할 곳을 선택해 백업 파일을 내보냈습니다.' : '백업 파일을 내보냈습니다. 다운로드 폴더에서 찾을 수 있습니다.', 'ok');
+  bMsg(r === 'shared' ? '저장할 곳을 선택해 백업 파일을 저장했습니다.' : '백업 파일을 저장했습니다. 다운로드 폴더에서 찾을 수 있습니다.', 'ok');
 });
 $('bRestore').addEventListener('click', async () => { bdShowAll = false; await renderBackupList(); $('bdlg').showModal(); });
 // 복원 전 미리보기: 불러올 백업과 현재 장부를 나란히 보여주고 확인을 받는다.
@@ -2062,6 +2091,166 @@ async function resetAll(say) {
 }
 $('bReset').addEventListener('click', () => resetAll(bMsg));
 $('resetInput').addEventListener('click', () => resetAll((t, c) => toast(c === 'ok' ? (/지난 행사/.test(t) ? '새 행사를 시작합니다. 이전 행사는 지난 행사에 보관되었습니다' : '새 행사를 시작합니다. 이전 내용은 보관함에 백업되었습니다') : t.split('.')[0], c === 'err', 3500)));
+
+/* ---------- 구글 드라이브 백업: 본인 계정을 고르면 백업 파일을 '축의금 장부 백업' 폴더에 올린다 ---------- */
+// 구글 클라우드 콘솔에서 만든 웹 클라이언트 ID를 넣으면 연결이 켜진다(공개되어도 되는 값이다. 비밀번호·클라이언트 보안 비밀은 넣지 않는다).
+const GOOGLE_CLIENT_ID = '';
+const GD_SCOPE = 'https://www.googleapis.com/auth/drive.file openid email';
+const GD_FOLDER = '축의금 장부 백업';
+let gdToken = null, gdExp = 0, gdBusy = false;
+const gdEmail = () => { try { return localStorage.getItem('gdEmail') || ''; } catch { return ''; } };
+const gdSet = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
+function gdMsg(t, cls) { const m = $('gdMsg'); m.textContent = brk(t); m.className = 'upd-msg' + (cls ? ' ' + cls : ''); }
+function renderGd() {
+  const em = gdEmail(), on = !!GOOGLE_CLIENT_ID;
+  $('gdStatus').textContent = !on ? '구글 드라이브 연결을 준비 중입니다. (앱 설정이 끝나면 사용할 수 있습니다)' : em ? `연결됨: ${em}` : '연결된 계정이 없습니다. 계정 선택을 눌러 본인의 구글 계정을 고르세요.';
+  $('gdSel').textContent = em ? '계정 변경' : '계정 선택';
+  $('gdOff').hidden = !em;
+  ['gdSel', 'gdOff', 'gdLoad'].forEach(id => { $(id).disabled = !on; });
+}
+function gdError(e) {
+  const m = String((e && e.message) || e);
+  if (m === 'no-client') return '구글 드라이브 연결을 준비 중입니다. (앱 설정이 필요합니다)';
+  if (m === 'offline') return '인터넷 연결이 필요합니다.';
+  if (/popup_closed|popup_failed_to_open/.test(m)) return '구글 로그인 창이 닫혔거나 열리지 않았습니다. 다시 시도하세요.';
+  if (/access_denied/.test(m)) return '권한이 허용되지 않았습니다. 드라이브 파일 접근을 허용해 주세요.';
+  if (m === 'gsi') return '구글 로그인 창을 불러오지 못했습니다. 인터넷 연결을 확인하세요.';
+  if (/^http 401/.test(m)) return '로그인이 만료되었습니다. 다시 시도하세요.';
+  if (/^http 403/.test(m)) return '구글 드라이브 접근이 거부되었습니다. 권한을 확인하세요.';
+  return '구글 드라이브 오류: ' + m;
+}
+let gsiP = null;
+function loadGsi() {
+  if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+  return gsiP || (gsiP = new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
+    sc.onload = () => res();
+    sc.onerror = () => { gsiP = null; rej(new Error('gsi')); };
+    document.head.append(sc);
+  }));
+}
+// 접근 토큰을 얻는다. forceSelect가 true이거나 저장된 계정이 없으면 계정 선택 창을 띄운다.
+async function gdAuth(forceSelect) {
+  if (!GOOGLE_CLIENT_ID) throw new Error('no-client');
+  if (!navigator.onLine) throw new Error('offline');
+  if (!forceSelect && gdToken && Date.now() < gdExp - 60000) return gdToken;
+  await loadGsi();
+  const hint = gdEmail();
+  return new Promise((res, rej) => {
+    const tc = google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID, scope: GD_SCOPE,
+      callback: r => { if (r.error) return rej(new Error(r.error)); gdToken = r.access_token; gdExp = Date.now() + (Number(r.expires_in) || 3600) * 1000; res(gdToken); },
+      error_callback: er => rej(new Error((er && er.type) || 'popup_failed_to_open')),
+    });
+    tc.requestAccessToken(forceSelect || !hint ? { prompt: 'select_account' } : { prompt: '', login_hint: hint });
+  });
+}
+async function gdFetch(url, opts = {}) {
+  const t = await gdAuth(false);
+  const r = await fetch(url, { ...opts, headers: { ...(opts.headers || {}), Authorization: 'Bearer ' + t } });
+  if (r.status === 401) gdToken = null;
+  if (!r.ok) throw new Error('http ' + r.status);
+  return r;
+}
+async function gdWho() { // 로그인한 계정의 이메일을 확인해 저장한다
+  const r = await gdFetch('https://www.googleapis.com/oauth2/v3/userinfo');
+  const em = ((await r.json()).email || '').trim();
+  if (em) { if (em !== gdEmail()) gdSet('gdFolder', ''); gdSet('gdEmail', em); }
+  renderGd();
+  return em;
+}
+const gdq = o => Object.entries(o).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+async function gdFolderId() {
+  const saved = (() => { try { return localStorage.getItem('gdFolder') || ''; } catch { return ''; } })();
+  if (saved) {
+    try { const j = await (await gdFetch(`https://www.googleapis.com/drive/v3/files/${saved}?fields=id,trashed`)).json(); if (j.id && !j.trashed) return saved; } catch {}
+  }
+  const q = `name='${GD_FOLDER}' and mimeType='application/vnd.google-apps.folder' and trashed=false`;
+  const found = await (await gdFetch(`https://www.googleapis.com/drive/v3/files?${gdq({ q, fields: 'files(id)', pageSize: 1 })}`)).json();
+  let id = found.files && found.files[0] && found.files[0].id;
+  if (!id) {
+    id = (await (await gdFetch('https://www.googleapis.com/drive/v3/files?fields=id', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: GD_FOLDER, mimeType: 'application/vnd.google-apps.folder' }) })).json()).id;
+  }
+  gdSet('gdFolder', id);
+  return id;
+}
+// 백업 파일(지난 행사 포함)을 드라이브 폴더에 올린다. 올린 파일 이름을 돌려준다.
+async function gdUpload() {
+  await gdAuth(false);
+  if (!gdEmail()) await gdWho();
+  const folder = await gdFolderId();
+  const name = `${filePrefix()}_백업_${dateForName()}_${stamp()}.json`;
+  const text = JSON.stringify(makeBackup('manual', true), null, 1), bd = 'gdb' + Date.now();
+  const body = `--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name, parents: [folder], mimeType: 'application/json' })}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${text}\r\n--${bd}--`;
+  await gdFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name', { method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${bd}` }, body });
+  return name;
+}
+$('gdSel').addEventListener('click', async () => {
+  if (gdBusy) return;
+  gdBusy = true;
+  try { gdMsg('구글 계정을 선택하세요...'); await gdAuth(true); const em = await gdWho(); gdMsg(em ? `연결되었습니다: ${em}` : '연결되었습니다.', 'ok'); }
+  catch (e) { gdMsg(gdError(e), 'err'); }
+  gdBusy = false;
+});
+$('gdOff').addEventListener('click', () => {
+  try { if (gdToken && window.google && google.accounts && google.accounts.oauth2) google.accounts.oauth2.revoke(gdToken, () => {}); } catch {}
+  gdToken = null; gdExp = 0; gdSet('gdEmail', ''); gdSet('gdFolder', '');
+  renderGd(); gdMsg('연결을 해제했습니다. 드라이브에 올린 파일은 그대로 남아 있습니다.', 'ok');
+});
+$('bDrive').addEventListener('click', async () => {
+  if (gdBusy) return;
+  if (!entries.size && !pastEvents.length) return bMsg('저장할 내역이 없습니다', 'err');
+  gdBusy = true;
+  try {
+    bMsg('구글 드라이브에 저장하는 중...');
+    const name = await gdUpload();
+    bMsg(`구글 드라이브에 저장했습니다. (${gdEmail()})\n'${GD_FOLDER}' 폴더: ${name}`, 'ok');
+    toast('구글 드라이브에 저장했습니다');
+  } catch (e) { bMsg(gdError(e), 'err'); }
+  gdBusy = false;
+});
+$('gdLoad').addEventListener('click', async () => {
+  if (gdBusy) return;
+  gdBusy = true;
+  try {
+    gdMsg('드라이브 목록을 불러오는 중...');
+    await gdAuth(false);
+    if (!gdEmail()) await gdWho();
+    const folder = await gdFolderId();
+    const q = `'${folder}' in parents and trashed=false and mimeType='application/json'`;
+    const j = await (await gdFetch(`https://www.googleapis.com/drive/v3/files?${gdq({ q, fields: 'files(id,name,createdTime)', orderBy: 'createdTime desc', pageSize: 20 })}`)).json();
+    const box = $('gdList'); box.textContent = '';
+    const files = j.files || [];
+    if (!files.length) { const d = document.createElement('div'); d.className = 'upd-msg'; d.textContent = '드라이브에 저장된 백업이 없습니다.'; box.append(d); }
+    files.forEach(f => {
+      const c = document.createElement('div'); c.className = 'bd-item';
+      const m = document.createElement('div'); m.className = 'bd-main';
+      const b = document.createElement('b'); b.textContent = bdWhen(f.createdTime); b.style.whiteSpace = 'normal';
+      const t = document.createElement('div'); t.className = 'meta'; t.textContent = f.name;
+      const go = document.createElement('button'); go.type = 'button'; go.className = 'go'; go.textContent = '복원';
+      go.onclick = async () => {
+        if (gdBusy) return;
+        gdBusy = true;
+        try {
+          const txt = await (await gdFetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`)).text();
+          let data; try { data = parseBackup(txt); } catch (er) { gdBusy = false; return gdMsg('복원 실패: ' + er.message, 'err'); }
+          $('gdlg').close();
+          gdBusy = false;
+          await restoreFrom(data);
+        } catch (er) { gdMsg(gdError(er), 'err'); }
+        gdBusy = false;
+      };
+      m.append(b, t); c.append(m, go); box.append(c);
+    });
+    gdMsg(files.length ? '' : '드라이브에 저장된 백업이 없습니다.');
+    $('gdlg').showModal();
+  } catch (e) { gdMsg(gdError(e), 'err'); }
+  gdBusy = false;
+});
+$('gdClose').addEventListener('click', () => $('gdlg').close());
+renderGd();
+if (GOOGLE_CLIENT_ID && gdEmail()) setTimeout(() => { if (navigator.onLine) loadGsi().catch(() => {}); }, 3000); // 로그인 창이 바로 열리도록 미리 불러 둔다
 
 /* ---------- 설정: 업데이트 확인 ---------- */
 $('verText').textContent = '현재 버전 ' + APP_VERSION;
