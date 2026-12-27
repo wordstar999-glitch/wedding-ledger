@@ -719,7 +719,7 @@
 <script src="./xlsx.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'v124'; // sw.js의 CACHE_NAME(gift-vN)과 반드시 같은 값으로 올린다.
+const APP_VERSION = 'v125'; // sw.js의 CACHE_NAME(gift-vN)과 반드시 같은 값으로 올린다.
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('ko-KR');
 // '…니다.' 뒤에서 줄을 바꾼다(화면에는 white-space: pre-line으로 표시).
@@ -1795,7 +1795,7 @@ function renderView() {
   const empty = t => { const e = document.createElement('div'); e.className = 'empty-msg'; e.textContent = t; box.append(e); };
   const people = viewPeople(sel ? [sel] : evs);
   if (!sel && !q) {
-    evs.forEach(ev => vCard(box, vTitle(ev), `${ev.count}건`, fmtMan(ev.total) + '만원', () => { vSel = String(ev.id); renderView(); }));
+    evs.forEach(ev => vCard(box, vTitle(ev), `${ev.count}건`, '', () => { vSel = String(ev.id); renderView(); }));
     if (!evs.length) empty('보관된 행사가 없습니다. 신규입력을 하면 이전 행사가 자동으로 보관됩니다.');
   } else if (!sel) {
     const list = [...people.values()].filter(p => nameMatch(p.name, q)).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
@@ -1828,7 +1828,7 @@ $('vEvSel').addEventListener('click', () => {
   const box = $('sList'); box.textContent = '';
   const evs = viewEvents();
   vCard(box, '전체 행사', `${evs.length}개`, '', () => { vSel = 'all'; $('vQ').value = ''; $('sdlg').close(); renderView(); });
-  evs.forEach(ev => vCard(box, vTitle(ev), `${ev.count}건`, fmtMan(ev.total) + '만원', () => { vSel = String(ev.id); $('vQ').value = ''; $('sdlg').close(); renderView(); }));
+  evs.forEach(ev => vCard(box, vTitle(ev), `${ev.count}건`, '', () => { vSel = String(ev.id); $('vQ').value = ''; $('sdlg').close(); renderView(); }));
   $('sdlg').showModal();
 });
 $('sClose').addEventListener('click', () => $('sdlg').close());
