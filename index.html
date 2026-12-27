@@ -755,7 +755,7 @@
 <script src="./xlsx.js"></script>
 <script>
 'use strict';
-const APP_VERSION = 'v129'; // sw.js의 CACHE_NAME(gift-vN)과 반드시 같은 값으로 올린다.
+const APP_VERSION = 'v130'; // sw.js의 CACHE_NAME(gift-vN)과 반드시 같은 값으로 올린다.
 const $ = id => document.getElementById(id);
 const fmt = n => n.toLocaleString('ko-KR');
 // '…니다.' 뒤에서 줄을 바꾼다(화면에는 white-space: pre-line으로 표시).
@@ -2111,7 +2111,7 @@ $('resetInput').addEventListener('click', () => resetAll((t, c) => toast(c === '
 
 /* ---------- 구글 드라이브 백업: 본인 계정을 고르면 백업 파일을 '경조사 장부 백업' 폴더에 올린다 ---------- */
 // 구글 클라우드 콘솔에서 만든 웹 클라이언트 ID를 넣으면 연결이 켜진다(공개되어도 되는 값이다. 비밀번호·클라이언트 보안 비밀은 넣지 않는다).
-const GOOGLE_CLIENT_ID = '';
+const GOOGLE_CLIENT_ID = '154908970075-f81egkto5o9l021gskk9cm9mlkaakegt.apps.googleusercontent.com';
 const GD_SCOPE = 'https://www.googleapis.com/auth/drive.file openid email';
 const GD_FOLDER = '경조사 장부 백업';
 let gdToken = null, gdExp = 0, gdBusy = false;
